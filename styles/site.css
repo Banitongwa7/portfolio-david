@@ -368,28 +368,17 @@ body {
   gap: 24px;
   padding-block: 22px;
 }
+/* The logo is the word alone; the link keeps a 44px-tall target. */
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  min-height: 44px;
   color: inherit;
-}
-.logo-mark {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: var(--ink);
-  color: #fff;
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 21px;
 }
 .logo-word {
   font-family: var(--display);
   font-weight: 700;
-  font-size: 23px;
+  font-size: 26px;
   letter-spacing: -0.02em;
 }
 .logo-word span {
@@ -624,15 +613,8 @@ body {
   gap: 18px;
   min-width: 0;
 }
-.foot .logo-mark {
-  width: 40px;
-  height: 40px;
-  font-size: 20px;
-  background: #fff;
-  color: var(--ink);
-}
 .foot .logo-word {
-  font-size: 22px;
+  font-size: 24px;
 }
 .foot-brand p {
   max-width: 30ch;

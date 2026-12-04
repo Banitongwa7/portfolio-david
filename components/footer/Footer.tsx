@@ -30,9 +30,6 @@ export default function Footer() {
         <div className="foot-grid">
           <div className="foot-brand">
             <Link href="/" className="logo" aria-label="David Banitongwa, home">
-              <span className="logo-mark" aria-hidden="true">
-                D
-              </span>
               <span className="logo-word" aria-hidden="true">
                 David<span>.</span>
               </span>

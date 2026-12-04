@@ -30,9 +30,6 @@ const tawk = () => (window as unknown as { Tawk_API?: TawkApi }).Tawk_API;
 function Logo({ onClick }: { onClick?: () => void }) {
   return (
     <Link href="/" className="logo" aria-label="David Banitongwa, home" onClick={onClick}>
-      <span className="logo-mark" aria-hidden="true">
-        D
-      </span>
       <span className="logo-word" aria-hidden="true">
         David<span>.</span>
       </span>

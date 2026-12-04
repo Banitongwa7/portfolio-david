@@ -36,30 +36,12 @@ export async function loadOgFonts() {
   ];
 }
 
-// The "D" mark and "David." word from the navigation.
+// The "David." word from the navigation.
 export function OgLogo() {
   return (
-    <div style={{ display: "flex", alignItems: "center" }}>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          width: 52,
-          height: 52,
-          borderRadius: 52,
-          backgroundColor: OG.ink,
-          color: OG.white,
-          fontSize: 28,
-          fontWeight: 800,
-        }}
-      >
-        D
-      </div>
-      <div style={{ display: "flex", marginLeft: 14, fontSize: 34, fontWeight: 800, color: OG.ink }}>
-        David
-        <div style={{ display: "flex", color: OG.coral }}>.</div>
-      </div>
+    <div style={{ display: "flex", fontSize: 38, fontWeight: 800, color: OG.ink }}>
+      David
+      <div style={{ display: "flex", color: OG.coral }}>.</div>
     </div>
   );
 }
