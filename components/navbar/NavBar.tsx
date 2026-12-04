@@ -4,11 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { useGSAP } from "@gsap/react";
-import { HiArrowUpRight, HiBars3, HiXMark } from "react-icons/hi2";
-import { gsap, prefersReducedMotion, registerGsap } from "@/utils/motion";
+import { HiXMark } from "react-icons/hi2";
 import AllLinks from "@/data/AllLinks";
 import { SOCIALS } from "@/components/site/socials";
+import { Arrow } from "@/components/site/shapes";
 
 export const NAV_ITEMS = [
   { href: "/", label: "Home" },
@@ -28,55 +27,24 @@ const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1
 type TawkApi = { hideWidget?: () => void; showWidget?: () => void };
 const tawk = () => (window as unknown as { Tawk_API?: TawkApi }).Tawk_API;
 
-// The light bar sits at the top of every inner page. The home page renders the
-// dark variant itself, inside its hero, so the layout's copy steps aside there.
-export default function NavBar({ variant = "light" }: { variant?: "light" | "dark" }) {
+function Logo({ onClick }: { onClick?: () => void }) {
+  return (
+    <Link href="/" className="logo" aria-label="David Banitongwa, home" onClick={onClick}>
+      <span className="logo-mark" aria-hidden="true">
+        D
+      </span>
+      <span className="logo-word" aria-hidden="true">
+        David<span>.</span>
+      </span>
+    </Link>
+  );
+}
+
+// Every page opens on a sky background, so the bar shares it.
+export default function NavBar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const navEl = useRef<HTMLElement>(null);
-  const pill = useRef<HTMLSpanElement>(null);
-  const pillPlaced = useRef(false);
-  const hidden = variant === "light" && pathname === "/";
-
-  // One highlight travels to the active tab instead of each link lighting up.
-  useGSAP(
-    () => {
-      registerGsap();
-      const list = navEl.current;
-      const highlight = pill.current;
-      if (!list || !highlight) return;
-
-      const place = (animate: boolean) => {
-        const active = list.querySelector<HTMLElement>('a[aria-current="page"]');
-        if (!active) {
-          gsap.set(highlight, { autoAlpha: 0 });
-          return;
-        }
-        const vars = {
-          x: active.getBoundingClientRect().left - list.getBoundingClientRect().left,
-          width: active.offsetWidth,
-          autoAlpha: 1,
-        };
-        if (animate && !prefersReducedMotion()) {
-          gsap.to(highlight, { ...vars, duration: 0.45, ease: "power3.out" });
-        } else {
-          gsap.set(highlight, vars);
-        }
-        list.dataset.ready = "true";
-      };
-
-      place(pillPlaced.current);
-      pillPlaced.current = true;
-
-      const onResize = () => place(false);
-      window.addEventListener("resize", onResize);
-      // Web fonts change the tab widths once they load.
-      document.fonts?.ready.then(() => place(false));
-      return () => window.removeEventListener("resize", onResize);
-    },
-    { dependencies: [pathname, hidden] }
-  );
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -115,91 +83,73 @@ export default function NavBar({ variant = "light" }: { variant?: "light" | "dar
     };
   }, [menuOpen]);
 
-  if (hidden) return null;
-
   const closeMenu = () => {
     setMenuOpen(false);
     menuButton.current?.focus();
   };
 
   return (
-    <header className={variant === "dark" ? "nav nav-dark" : "nav"}>
-      <Link href="/" className="logo" aria-label="David Banitongwa, home">
-        David<span className="logo-dot" />
-      </Link>
+    <header className="nav sky-lines">
+      <div className="wrap nav-in">
+        <Logo />
 
-      <nav ref={navEl} aria-label="Main" className="navpill">
-        <span ref={pill} className="navpill-hl" aria-hidden="true" />
-        <ul style={{ display: "flex", gap: 2 }}>
+        <nav aria-label="Main" className="nav-links">
           {NAV_ITEMS.map(({ href, label }) => (
-            <li key={href}>
-              <Link href={href} aria-current={isActive(pathname, href) ? "page" : undefined}>
-                {label}
-              </Link>
-            </li>
+            <Link key={href} href={href} aria-current={isActive(pathname, href) ? "page" : undefined}>
+              {label}
+            </Link>
           ))}
-        </ul>
-      </nav>
+        </nav>
 
-      <div className="nav-end">
-        <a
-          className="btn btn-neon btn-sm nav-cta"
-          href={AllLinks.needService}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Start a project<span className="sr"> (opens in a new tab)</span>
-          <span className="ic">
-            <HiArrowUpRight aria-hidden="true" />
-          </span>
-        </a>
-        <button
-          ref={menuButton}
-          type="button"
-          className="menu-btn"
-          aria-label="Open menu"
-          aria-expanded={menuOpen}
-          aria-controls="mobile-menu"
-          onClick={() => setMenuOpen(true)}
-        >
-          <HiBars3 size={22} aria-hidden="true" />
-        </button>
+        <div className="nav-end">
+          <a className="btn btn-outline btn-sm nav-cta" href={AllLinks.needService} target="_blank" rel="noopener noreferrer">
+            Start a project<span className="sr"> (opens in a new tab)</span>
+            <Arrow />
+          </a>
+          <button
+            ref={menuButton}
+            type="button"
+            className="menu-btn"
+            aria-label="Open menu"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setMenuOpen(true)}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+              <path d="M4 8h16" />
+              <path d="M4 16h16" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       {menuOpen &&
         createPortal(
           <div className="mmenu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
             <div className="mmenu-top">
-              <Link href="/" className="logo" onClick={() => setMenuOpen(false)}>
-                David<span className="logo-dot" />
-              </Link>
+              <Logo onClick={() => setMenuOpen(false)} />
               <button type="button" className="mmenu-close" aria-label="Close menu" onClick={closeMenu}>
                 <HiXMark size={22} aria-hidden="true" />
               </button>
             </div>
             <nav aria-label="Mobile">
               <ul className="mmenu-list">
-                {NAV_ITEMS.map(({ href, label }, index) => {
-                  const active = isActive(pathname, href);
-                  return (
-                    <li key={href} style={{ animationDelay: `${index * 40}ms` }}>
-                      <Link
-                        href={href}
-                        aria-current={active ? "page" : undefined}
-                        onClick={() => setMenuOpen(false)}
-                      >
-                        {active ? <span className="neon">{label}</span> : label}
-                      </Link>
-                    </li>
-                  );
-                })}
+                {NAV_ITEMS.map(({ href, label }) => (
+                  <li key={href}>
+                    <Link href={href} aria-current={isActive(pathname, href) ? "page" : undefined} onClick={() => setMenuOpen(false)}>
+                      {label}
+                      <Arrow size={22} />
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </nav>
             <div className="mmenu-foot">
-              <a className="btn btn-neon" href={AllLinks.needService} target="_blank" rel="noopener noreferrer">
+              <a className="btn btn-ink" href={AllLinks.needService} target="_blank" rel="noopener noreferrer">
                 Start a project<span className="sr"> (opens in a new tab)</span>
+                <Arrow />
               </a>
-              <Link className="btn btn-glass" href="/contact" onClick={() => setMenuOpen(false)}>
+              <Link className="btn btn-outline" href="/contact" onClick={() => setMenuOpen(false)}>
                 Send a message
               </Link>
               <ul className="mmenu-social">

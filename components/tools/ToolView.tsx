@@ -6,7 +6,7 @@ import type { ComponentType } from "react";
 // One code-split chunk per tool: a tool page downloads only its own tool,
 // and pages that just list tools download none of them.
 const Loading = () => (
-  <p role="status" style={{ padding: "48px 0", textAlign: "center", color: "var(--muted)" }}>
+  <p role="status" style={{ padding: "48px 0", textAlign: "center", color: "var(--body)" }}>
     Loading the tool…
   </p>
 );

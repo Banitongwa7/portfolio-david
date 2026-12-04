@@ -5,7 +5,7 @@
 /* The redesign's tokens and shared components live in styles/site.css. */
 @layer base {
   ::selection {
-    background: rgba(232, 71, 155, 0.25);
+    background: rgba(242, 122, 94, 0.3);
   }
 }
 

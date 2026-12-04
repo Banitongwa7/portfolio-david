@@ -1,13 +1,10 @@
 import Link from "next/link";
-import { HiArrowUpRight, HiOutlineEnvelope, HiOutlineMapPin } from "react-icons/hi2";
 import AllLinks from "@/data/AllLinks";
 import AllProjects from "@/data/AllProjects";
-import WordRise from "@/components/motion/WordRise";
 import { SOCIALS } from "@/components/site/socials";
+import { Arrow } from "@/components/site/shapes";
 import ConsentSettingsButton from "@/components/site/ConsentSettingsButton";
 
-// The closing banner. Change this one word to change it on every page.
-const FOOTER_WORD = "LET'S BUILD";
 export const EMAIL = "davidbanitongwa@gmail.com";
 
 const PAGES = [
@@ -27,16 +24,21 @@ export default function Footer() {
   );
 
   return (
-    <footer>
+    <footer className="foot">
       <h2 className="sr">Site links</h2>
       <div className="wrap">
-        <div className="foot">
+        <div className="foot-grid">
           <div className="foot-brand">
             <Link href="/" className="logo" aria-label="David Banitongwa, home">
-              David<span className="logo-dot" />
+              <span className="logo-mark" aria-hidden="true">
+                D
+              </span>
+              <span className="logo-word" aria-hidden="true">
+                David<span>.</span>
+              </span>
             </Link>
             <p>Software engineer and Microsoft Power Platform developer based in Kinshasa, DR&nbsp;Congo.</p>
-            <ul className="socials">
+            <ul className="round-links">
               {SOCIALS.map(({ href, label, Icon }) => (
                 <li key={label}>
                   <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label} (opens in a new tab)`} title={label}>
@@ -46,61 +48,45 @@ export default function Footer() {
               ))}
             </ul>
           </div>
-          <nav aria-label="Footer">
+          <nav aria-label="Footer" className="foot-col">
             <h3>Pages</h3>
-            <ul className="foot-links">
-              {PAGES.map(({ href, label }) => (
-                <li key={href}>
-                  <Link href={href}>{label}</Link>
-                </li>
-              ))}
-            </ul>
+            {PAGES.map(({ href, label }) => (
+              <Link key={href} href={href}>
+                {label}
+              </Link>
+            ))}
           </nav>
-          <div>
+          <div className="foot-col">
             <h3>Projects</h3>
-            <ul className="foot-links">
-              {projects.map((p) => (
-                <li key={p.id}>
-                  <a href={p.link} target="_blank" rel="noopener noreferrer">
-                    {p.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
+            {projects.map((p) => (
+              <a key={p.id} href={p.link} target="_blank" rel="noopener noreferrer">
+                {p.name}
+              </a>
+            ))}
           </div>
-          <div>
+          <div className="foot-col">
             <h3>Contact</h3>
-            <ul className="foot-links">
-              <li>
-                <a href={`mailto:${EMAIL}`}>
-                  <HiOutlineEnvelope aria-hidden="true" />
-                  {EMAIL}
-                </a>
-              </li>
-              <li>
-                <span>
-                  <HiOutlineMapPin aria-hidden="true" />
-                  Kinshasa, DR&nbsp;Congo
-                </span>
-              </li>
-              <li>
-                <a href={AllLinks.needService} target="_blank" rel="noopener noreferrer">
-                  <HiArrowUpRight aria-hidden="true" />
-                  Start a project
-                </a>
-              </li>
-            </ul>
+            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+            <span>Kinshasa, DR&nbsp;Congo</span>
+            <a className="foot-accent" href={AllLinks.needService} target="_blank" rel="noopener noreferrer">
+              Start a project<span className="sr"> (opens in a new tab)</span>
+              <Arrow size={14} />
+            </a>
           </div>
         </div>
-      </div>
-      <div className="mark">
-        <WordRise word={FOOTER_WORD} className="mark-word" />
-      </div>
-      <div className="wrap legal">
-        <p>© {new Date().getFullYear()} David Banitongwa</p>
-        <div className="legal-links">
-          <ConsentSettingsButton />
-          <a href="#top">Back to top</a>
+        <div className="foot-legal">
+          <p>© {new Date().getFullYear()} David Banitongwa</p>
+          <div className="foot-legal-links">
+            <ConsentSettingsButton />
+            <span className="round-links">
+              <a href="#top" aria-label="Back to top">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 19V5" />
+                  <path d="M6 11l6-6 6 6" />
+                </svg>
+              </a>
+            </span>
+          </div>
         </div>
       </div>
     </footer>

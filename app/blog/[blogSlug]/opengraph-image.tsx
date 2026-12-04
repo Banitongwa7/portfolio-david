@@ -1,12 +1,13 @@
 import { ImageResponse } from "next/og";
 import { getPost } from "@/utils/hashnode";
-import { OG, OG_SIZE, OgLogo, loadOgFonts } from "@/utils/og";
+import { OG, OG_SIZE, OgHex, OgLogo, OgSparkle, loadOgFonts } from "@/utils/og";
 
 export const alt = "Blog post";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
 const COVER_WIDTH = 440;
+const TEXT_WIDTH = OG_SIZE.width - COVER_WIDTH;
 
 // The share card of an article: its title, and its cover when it has one.
 export default async function OpenGraphImage({
@@ -26,16 +27,16 @@ export default async function OpenGraphImage({
           width: "100%",
           height: "100%",
           display: "flex",
-          backgroundColor: OG.night,
-          backgroundImage: OG.glows,
-          color: OG.white,
+          backgroundColor: OG.sky,
+          color: OG.ink,
           fontFamily: "Archivo",
         }}
       >
         <div
           style={{
+            position: "relative",
             display: "flex",
-            flex: 1,
+            width: TEXT_WIDTH,
             flexDirection: "column",
             justifyContent: "space-between",
             padding: "56px 64px",
@@ -43,13 +44,24 @@ export default async function OpenGraphImage({
         >
           <OgLogo />
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", fontFamily: "Instrument Serif", fontStyle: "italic", fontSize: 40, color: OG.soft }}>
+            <div
+              style={{
+                display: "flex",
+                alignSelf: "flex-start",
+                padding: "8px 18px",
+                borderRadius: 999,
+                backgroundColor: OG.chip,
+                color: OG.chipInk,
+                fontSize: 22,
+                fontWeight: 800,
+              }}
+            >
               From the blog
             </div>
             <div
               style={{
                 display: "flex",
-                marginTop: 12,
+                marginTop: 18,
                 fontSize: titleSize,
                 fontWeight: 800,
                 lineHeight: 1.08,
@@ -60,9 +72,9 @@ export default async function OpenGraphImage({
             </div>
           </div>
           <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ display: "flex", width: 160, height: 6, borderRadius: 6, backgroundImage: OG.neon }} />
-            <div style={{ display: "flex", marginTop: 18, fontSize: 26, fontWeight: 500, color: OG.soft }}>
-              David Banitongwa{post ? ` · ${post.readTimeInMinutes} min read` : ""}
+            <div style={{ display: "flex", width: 160, height: 6, borderRadius: 6, backgroundColor: OG.coral }} />
+            <div style={{ display: "flex", marginTop: 18, fontSize: 26, fontWeight: 500, color: OG.body }}>
+              {post ? `David Banitongwa, ${post.readTimeInMinutes} min read` : "David Banitongwa"}
             </div>
           </div>
         </div>
@@ -78,7 +90,11 @@ export default async function OpenGraphImage({
             style={{ width: COVER_WIDTH, height: size.height, objectFit: "cover" }}
           />
         ) : (
-          <div style={{ display: "flex", width: COVER_WIDTH, height: size.height, backgroundImage: OG.neon, opacity: 0.85 }} />
+          <div style={{ position: "relative", display: "flex", width: COVER_WIDTH, height: size.height, backgroundColor: OG.coral, overflow: "hidden" }}>
+            <OgHex size={360} stroke={OG.peach} style={{ right: -90, top: -70 }} />
+            <OgHex size={240} fill="#F6B49F" style={{ left: 60, bottom: -120 }} />
+            <OgSparkle size={40} fill={OG.white} style={{ left: 120, top: 150 }} />
+          </div>
         )}
       </div>
     ),

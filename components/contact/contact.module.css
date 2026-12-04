@@ -1,251 +1,269 @@
+/* Contact page (app/contact/page.tsx): the dark information card next to the
+   message form. */
+
+.sec {
+  padding: clamp(40px, 5vw, 64px) 0 clamp(64px, 8vw, 104px);
+}
 .grid {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: 20px;
-  align-items: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 24px;
 }
+
+/* Information card */
 .info {
-  padding: clamp(24px, 3cqi, 36px);
-  border-radius: var(--r-lg);
-  color: #fff;
-  background: radial-gradient(60% 70% at 100% 0%, rgba(123, 92, 250, 0.55), transparent 70%),
-    radial-gradient(50% 60% at 0% 100%, rgba(232, 71, 155, 0.35), transparent 70%), var(--ink);
-}
-.info h2,
-.card h2 {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-.list {
-  margin-top: 24px;
+  flex: 1 1 400px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 22px;
-}
-.item {
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-}
-.ic {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--r-sm);
-  font-size: 20px;
-  background: rgba(255, 255, 255, 0.1);
+  gap: 28px;
+  padding: clamp(28px, 3vw, 40px);
+  border-radius: 32px;
+  background: var(--ink);
   color: #fff;
 }
-.item h3 {
-  font-size: 13px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.7);
+.info h2 {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
-.item p,
-.mail {
-  display: inline-block;
-  margin-top: 2px;
-  font-size: 16px;
-  font-weight: 600;
-  word-break: break-all;
-}
-.mailRow {
+.row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 16px;
+}
+.tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--r-sm);
+  background: #2b2c38;
+}
+.rowText {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+.label {
+  font-size: 13px;
+  color: var(--night-muted);
+}
+.value {
+  margin-top: 4px;
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+a.value {
+  display: block;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s;
+}
+a.value:hover {
+  text-decoration-color: currentColor;
 }
 .copy {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 36px;
-  padding: 0 12px;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--night-line);
+  background: transparent;
   color: #fff;
-  font-size: 13px;
+  font: inherit;
+  font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
 .copy:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: #fff;
+  border-color: #fff;
+  color: var(--ink);
 }
 .online {
-  margin-top: 28px;
   padding-top: 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid #383944;
 }
 .online h3 {
-  font-size: 13px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 14px;
+  font-size: 14px;
+  font-weight: 700;
 }
-.online ul {
+.socials {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 12px;
 }
-.online a {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 16px 0 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  font-size: 14px;
-  font-weight: 600;
-  transition: background 0.2s;
+.socials a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--night-line);
+  color: #fff;
+  font-size: 18px;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
-.online a:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-.online a svg {
-  flex: none;
-  font-size: 16px;
+.socials a:hover {
+  background: #fff;
+  border-color: #fff;
+  color: var(--ink);
 }
 .hire {
-  margin-top: 24px;
-  padding: 18px 20px;
+  margin-top: auto;
+  padding: 20px;
   border-radius: var(--r-md);
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--coral);
+  color: var(--ink);
   font-size: 15px;
-  line-height: 1.55;
-  color: rgba(255, 255, 255, 0.86);
+  line-height: 1.6;
 }
 .hire a {
   font-weight: 700;
-  color: #fff;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* Message card */
 .card {
-  padding: clamp(24px, 3cqi, 40px);
-  border-radius: var(--r-lg);
+  flex: 999 1 520px;
+  min-width: 0;
+  padding: clamp(28px, 3vw, 44px);
+  border-radius: 32px;
+  border: 1px solid var(--line);
   background: #fff;
-  border: 1px solid #ece7f7;
-  box-shadow: 0 40px 80px -60px rgba(43, 23, 88, 0.45);
-}
-.card > p {
-  margin-top: 8px;
-  font-size: 15px;
-  color: var(--muted);
 }
 .form {
-  position: relative;
-  margin-top: 24px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 22px;
 }
-/* Spam trap: off screen for people, still in the form for bots. */
-.trap {
-  position: absolute;
-  left: -10000px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
+.formHead p {
+  margin-top: 10px;
+  font-size: 15px;
+  color: var(--body);
 }
 .two {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 22px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 .field label {
-  display: block;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
 }
 .field input,
 .field textarea {
   width: 100%;
-  margin-top: 8px;
-  padding: 13px 16px;
+  min-height: 54px;
+  padding: 14px 18px;
   border-radius: var(--r-sm);
-  border: 1.5px solid #e1daf2;
-  background: #fbfafe;
+  border: 1.5px solid var(--sky-line);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
   font-size: 16px;
-  outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color 0.2s;
 }
 .field textarea {
-  min-height: 168px;
   resize: vertical;
-  line-height: 1.55;
 }
 .field input::placeholder,
 .field textarea::placeholder {
-  color: #7a7394;
+  color: color-mix(in srgb, var(--body) 88%, #fff);
 }
-.field input:focus,
-.field textarea:focus {
-  border-color: #7b5cfa;
-  box-shadow: 0 0 0 4px rgba(123, 92, 250, 0.18);
+.field input:hover,
+.field textarea:hover {
+  border-color: var(--ink);
 }
-.field [aria-invalid="true"] {
-  border-color: #c0262d;
-  background: #fff8f8;
+.field input[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
+  border-color: var(--error);
 }
 .err {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-top: 8px;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  color: #b0222a;
+  color: var(--error);
+}
+.err svg {
+  flex: none;
 }
 .formFoot {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
+  margin-top: 6px;
 }
-.formFoot small {
-  font-size: 13px;
-  color: var(--muted);
+.formFoot p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--body);
 }
+.formFoot svg {
+  flex: none;
+}
+
+/* Off-screen field that only bots fill in. */
+.trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* Sent */
 .done {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 14px;
-  padding: 12px 0;
+  justify-content: center;
+  gap: 16px;
+  min-height: 420px;
 }
-.doneIc {
+.doneIcon {
   display: grid;
   place-items: center;
   width: 64px;
   height: 64px;
-  border-radius: var(--r-md);
-  font-size: 30px;
-  color: #fff;
-  background: linear-gradient(140deg, #1e9e8c, #3be39a);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--green) 15%, #fff);
+  color: color-mix(in srgb, var(--green) 70%, #000);
 }
-.done h2 {
-  font-size: 28px;
+.done h2:focus {
+  outline: none;
 }
 .done p {
-  max-width: 46ch;
-  font-size: 16px;
+  max-width: 44ch;
+  font-size: 17px;
   line-height: 1.6;
-  color: var(--muted);
+  color: var(--body);
+  overflow-wrap: anywhere;
 }
-
-@container pg (max-width: 1080px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-@container pg (max-width: 720px) {
-  .two {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.done :global(.btn) {
+  margin-top: 8px;
 }

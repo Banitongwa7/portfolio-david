@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react'
 import { FiCheck, FiBarChart2, FiUsers, FiPlus, FiTrash2, FiShare2, FiCopy, FiAlertCircle } from 'react-icons/fi'
-import { motion, AnimatePresence } from 'framer-motion'
 import PartySocket from 'partysocket'
 import { toast } from 'react-toastify'
 import hash from 'object-hash'
@@ -276,9 +275,7 @@ export default function LivePoll() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-slate-900 dark:to-indigo-950 py-12 px-4">
         <div className="max-w-3xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
+          <div
             className="text-center mb-12"
           >
             <div className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-2 rounded-full mb-4 shadow-lg">
@@ -291,7 +288,7 @@ export default function LivePoll() {
             <p className="text-xl text-gray-600 dark:text-gray-400">
               Real-time voting with instant results
             </p>
-          </motion.div>
+          </div>
 
           {!PARTYKIT_HOST && (
             <div role="alert" className="mb-6 p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-center">
@@ -300,9 +297,7 @@ export default function LivePoll() {
           )}
 
           <div className="grid md:grid-cols-2 gap-6">
-            <motion.button
-              whileHover={{ scale: 1.02, y: -5 }}
-              whileTap={{ scale: 0.98 }}
+            <button
               disabled={!PARTYKIT_HOST}
               onClick={() => setViewMode('create')}
               className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-500 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -314,11 +309,9 @@ export default function LivePoll() {
               <p className="text-gray-600 dark:text-gray-400">
                 Start a new poll and share it with others
               </p>
-            </motion.button>
+            </button>
 
-            <motion.button
-              whileHover={{ scale: 1.02, y: -5 }}
-              whileTap={{ scale: 0.98 }}
+            <button
               disabled={!PARTYKIT_HOST}
               onClick={() => setViewMode('join')}
               className="bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700 hover:border-purple-500 dark:hover:border-purple-500 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -330,14 +323,11 @@ export default function LivePoll() {
               <p className="text-gray-600 dark:text-gray-400">
                 Enter a poll ID to participate
               </p>
-            </motion.button>
+            </button>
           </div>
 
           {/* Info Cards */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
+          <div
             className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-12"
           >
             <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 text-center">
@@ -369,7 +359,7 @@ export default function LivePoll() {
                 Privacy first
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     )
@@ -380,9 +370,7 @@ export default function LivePoll() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-slate-900 dark:to-indigo-950 py-12 px-4">
         <div className="max-w-2xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
+          <div
             className="mb-6"
           >
             <button
@@ -397,11 +385,9 @@ export default function LivePoll() {
             <p className="text-gray-600 dark:text-gray-400">
               Fill in the details below
             </p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
+          <div
             className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 border border-gray-200 dark:border-gray-700"
           >
             <div className="space-y-6">
@@ -462,7 +448,7 @@ export default function LivePoll() {
                 Create Poll
               </button>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     )
@@ -473,9 +459,7 @@ export default function LivePoll() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-slate-900 dark:to-indigo-950 py-12 px-4">
         <div className="max-w-2xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
+          <div
             className="mb-6"
           >
             <button
@@ -490,11 +474,9 @@ export default function LivePoll() {
             <p className="text-gray-600 dark:text-gray-400">
               Enter the poll ID to participate
             </p>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
+          <div
             className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl p-8 border border-gray-200 dark:border-gray-700"
           >
             <div className="space-y-6">
@@ -523,7 +505,7 @@ export default function LivePoll() {
                 Join Poll
               </button>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     )
@@ -541,9 +523,7 @@ export default function LivePoll() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-slate-900 dark:to-indigo-950 py-12 px-4">
       <div className="max-w-3xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
+        <div
           className="mb-6"
         >
           <button
@@ -558,13 +538,11 @@ export default function LivePoll() {
           >
             ← Back to Home
           </button>
-        </motion.div>
+        </div>
 
         {/* Share Room ID */}
         {room && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
+          <div
             className="mb-6 bg-blue-100 dark:bg-blue-900/20 border border-blue-300 dark:border-blue-700 rounded-xl p-4"
           >
             <div className="flex items-center justify-between gap-4">
@@ -589,13 +567,11 @@ export default function LivePoll() {
                 <FiCopy /> Copy
               </button>
             </div>
-          </motion.div>
+          </div>
         )}
 
         {/* Poll Card */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
+        <div
           className="bg-white dark:bg-gray-800 rounded-2xl shadow-2xl overflow-hidden border border-gray-200 dark:border-gray-700"
         >
           {/* Poll Header */}
@@ -618,12 +594,9 @@ export default function LivePoll() {
           {/* Poll Body */}
           <div className="p-6">
             {/* Error Message */}
-            <AnimatePresence>
+            <>
               {errorMessage && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
+                <div
                   className="mb-4 p-4 bg-red-50 dark:bg-red-900/20 border border-red-300 dark:border-red-700 rounded-xl"
                 >
                   <div className="flex items-start gap-3">
@@ -637,26 +610,20 @@ export default function LivePoll() {
                       </p>
                     </div>
                   </div>
-                </motion.div>
+                </div>
               )}
-            </AnimatePresence>
+            </>
 
-            <AnimatePresence mode="wait">
+            <>
               {!hasVoted ? (
                 // Voting Interface
-                <motion.div
+                <div
                   key="voting"
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 20 }}
                   className="space-y-3"
                 >
-                  {poll.options.map((option, index) => (
-                    <motion.button
+                  {poll.options.map((option) => (
+                    <button
                       key={option.id}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.1 }}
                       onClick={() => setSelectedOption(option.id)}
                       className={`w-full p-4 rounded-xl border-2 transition-all duration-300 text-left flex items-center gap-3 group
                         ${
@@ -680,12 +647,10 @@ export default function LivePoll() {
                       <span className="text-lg font-medium text-gray-800 dark:text-gray-200">
                         {option.text}
                       </span>
-                    </motion.button>
+                    </button>
                   ))}
 
-                  <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
+                  <button
                     onClick={handleVote}
                     disabled={!selectedOption || !voterId}
                     className={`w-full mt-6 py-4 rounded-xl font-bold text-lg transition-all duration-300
@@ -696,18 +661,15 @@ export default function LivePoll() {
                       }`}
                   >
                     Submit Vote
-                  </motion.button>
-                </motion.div>
+                  </button>
+                </div>
               ) : (
                 // Results Interface
-                <motion.div
+                <div
                   key="results"
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: 20 }}
                   className="space-y-4"
                 >
-                  {poll.options.map((option, index) => {
+                  {poll.options.map((option) => {
                     const percentage =
                       poll.totalVotes > 0
                         ? Math.round((option.votes / poll.totalVotes) * 100)
@@ -715,11 +677,8 @@ export default function LivePoll() {
                     const isWinning = option.votes === maxVotes && maxVotes > 0
 
                     return (
-                      <motion.div
+                      <div
                         key={option.id}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: index * 0.1 }}
                         className={`p-4 rounded-xl ${
                           isWinning
                             ? 'bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border-2 border-green-400 dark:border-green-600'
@@ -759,10 +718,8 @@ export default function LivePoll() {
                           </div>
                         </div>
                         <div className="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-3 overflow-hidden">
-                          <motion.div
-                            initial={{ width: 0 }}
-                            animate={{ width: `${percentage}%` }}
-                            transition={{ duration: 0.8, delay: index * 0.1 }}
+                          <div
+                            style={{ width: `${percentage}%` }}
                             className={`h-full rounded-full ${
                               isWinning
                                 ? 'bg-gradient-to-r from-green-500 to-emerald-500'
@@ -770,13 +727,11 @@ export default function LivePoll() {
                             }`}
                           />
                         </div>
-                      </motion.div>
+                      </div>
                     )
                   })}
 
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
+                  <div
                     className="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl"
                   >
                     <div className="flex items-start gap-3">
@@ -790,12 +745,12 @@ export default function LivePoll() {
                         </p>
                       </div>
                     </div>
-                  </motion.div>
-                </motion.div>
+                  </div>
+                </div>
               )}
-            </AnimatePresence>
+            </>
           </div>
-        </motion.div>
+        </div>
       </div>
     </div>
   )

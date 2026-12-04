@@ -37,12 +37,7 @@ function ThirdParty() {
       Clarity.consent(true);
     }
 
-    // The chat bubble would cover the first-visit intro, so it waits for it.
-    if (document.documentElement.dataset.intro === "playing") {
-      window.addEventListener("intro:done", loadTawk, { once: true });
-    } else {
-      loadTawk();
-    }
+    loadTawk();
   }, []);
 
   return null;
@@ -62,10 +57,10 @@ export default function ConsentManager() {
         cookies. You can change your mind at any time from the footer.
       </p>
       <div className="consent-actions">
-        <button type="button" className="btn btn-glass btn-sm" onClick={() => writeConsent("denied")}>
+        <button type="button" className="btn btn-outline btn-sm" onClick={() => writeConsent("denied")}>
           Decline
         </button>
-        <button type="button" className="btn btn-glass btn-sm" onClick={() => writeConsent("granted")}>
+        <button type="button" className="btn btn-ink btn-sm" onClick={() => writeConsent("granted")}>
           Accept
         </button>
       </div>

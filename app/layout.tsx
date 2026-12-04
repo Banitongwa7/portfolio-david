@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Archivo, Instrument_Serif } from "next/font/google";
+import { Bricolage_Grotesque, Plus_Jakarta_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./../styles/globals.css";
@@ -8,24 +8,19 @@ import NavBar from "@/components/navbar/NavBar";
 import Footer from "@/components/footer/Footer";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import SmoothScroll from "@/components/motion/SmoothScroll";
 import ConsentManager from "@/components/site/ConsentManager";
-import IntroLoader from "@/components/intro/IntroLoader";
 import { SITE_URL } from "@/utils/site";
 
-// Archivo carries the whole interface; its width axis gives the stretched
-// display caps. Instrument Serif is only used for one italic accent per title.
-const archivo = Archivo({
+// Bricolage Grotesque sets the headings, Plus Jakarta Sans everything else.
+const display = Bricolage_Grotesque({
   subsets: ["latin"],
-  axes: ["wdth"],
-  variable: "--font-archivo",
+  axes: ["opsz"],
+  variable: "--font-display",
   display: "swap",
 });
-const instrumentSerif = Instrument_Serif({
+const body = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-serif",
+  variable: "--font-body",
   display: "swap",
 });
 
@@ -64,35 +59,22 @@ export const metadata: Metadata = {
   },
 };
 
-// Decides before the first paint whether the intro plays: once per session,
-// never with reduced motion. If the app never takes over, the page unlocks
-// itself after a few seconds.
-const introScript = `(function(){try{var d=document.documentElement;if(sessionStorage.getItem("intro-seen")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.setAttribute("data-intro","playing");setTimeout(function(){if(d.getAttribute("data-intro")){d.removeAttribute("data-intro");window.dispatchEvent(new Event("intro:done"))}},6000)}catch(e){}})();`;
-
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${archivo.variable} ${instrumentSerif.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: introScript }} />
-      </head>
+    <html lang="en" className={`${display.variable} ${body.variable}`}>
       <body>
-        <IntroLoader />
         <a href="#main" className="skip">
           Skip to content
         </a>
         <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} newestOnTop={false} closeOnClick rtl={false} pauseOnFocusLoss draggable pauseOnHover />
-        <SmoothScroll />
-        <div className="pg" id="top">
-          <div className="sheet">
-            {/* The home page draws its own dark navigation inside the hero. */}
-            <NavBar />
-            <main id="main">{children}</main>
-            <Footer />
-          </div>
+        <div id="top">
+          <NavBar />
+          <main id="main">{children}</main>
+          <Footer />
         </div>
         {/* Cookieless, so they need no consent. */}
         <Analytics />

@@ -2,10 +2,11 @@ import React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { HiArrowLeft } from "react-icons/hi2";
 import AllTools from "@/data/AllTools";
 import { categoryOf } from "@/data/toolCategories";
 import ToolView from "@/components/tools/ToolView";
+import ToolCard, { formatToolDate, toToolItem } from "@/components/tools/ToolCard";
+import { TILE_BG, ToolIcon } from "@/components/tools/toolArt";
 import s from "@/components/tools/tools.module.css";
 
 export async function generateMetadata({
@@ -32,10 +33,8 @@ export async function generateMetadata({
   };
 }
 
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
-
-// These tools render their own <h1>; the others get a visually hidden one.
+// These tools render their own <h1>. On their pages the title in the sky
+// head keeps its look but is not a heading, so the page has one <h1>.
 const HAS_OWN_H1 = new Set([
   "/tools/lofi-space",
   "/tools/qr-code-generator",
@@ -56,52 +55,89 @@ export default async function DisplayTool({
     notFound();
   }
 
+  const category = categoryOf(tool.slug);
+  const Title = HAS_OWN_H1.has(tool.slug) ? "p" : "h1";
+
   // Suggest tools from the same family first, then the newest others.
   const others = AllTools.filter((t) => t.slug !== tool.slug).sort(
     (a, b) =>
-      Number(categoryOf(b.slug) === categoryOf(tool.slug)) - Number(categoryOf(a.slug) === categoryOf(tool.slug)) ||
+      Number(categoryOf(b.slug) === category) - Number(categoryOf(a.slug) === category) ||
       b.publishedAt.localeCompare(a.publishedAt)
   );
 
   return (
-    <section className="sec" style={{ paddingTop: 0 }}>
-      <div className="wrap">
-        {/* Each tool renders its own title, so this is only a way back out. */}
-        <nav aria-label="Breadcrumb" className={s.crumbs}>
-          <Link href="/tools">
-            <HiArrowLeft aria-hidden="true" />
-            All tools
-          </Link>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{tool.name}</span>
-          <span aria-hidden="true">/</span>
-          <span>
-            Published <time dateTime={tool.publishedAt}>{formatDate(tool.publishedAt)}</time>
-          </span>
-        </nav>
-
-        {!HAS_OWN_H1.has(tool.slug) && <h1 className="sr">{tool.name}</h1>}
-        <div className={s.bench}>
-          <ToolView slug={tool.slug} />
-        </div>
-
-        <h2 className="h2" style={{ marginTop: 72, fontSize: 28 }}>
-          More tools
-        </h2>
-        <div className={s.more}>
-          {others.slice(0, 3).map((t) => (
-            <Link key={t.id} href={t.slug}>
-              <span className={s.ic} aria-hidden="true">
-                {t.icon}
-              </span>
-              <span>
-                <strong>{t.name}</strong>
-                <span className={s.text}>{t.description}</span>
-              </span>
+    <>
+      <section className={`sky-lines ${s.head}`} aria-labelledby="tool-title">
+        <div className={`wrap ${s.headIn}`}>
+          <nav aria-label="Breadcrumb" className={s.crumbs}>
+            <Link href="/tools">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M19 12H5" />
+                <path d="M11 18l-6-6 6-6" />
+              </svg>
+              All tools
             </Link>
-          ))}
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{tool.name}</span>
+            <span aria-hidden="true">/</span>
+            <span>
+              Published <time dateTime={tool.publishedAt}>{formatToolDate(tool.publishedAt)}</time>
+            </span>
+          </nav>
+          <div className={s.intro}>
+            <span className={s.bigTile} style={{ background: TILE_BG[category] }} aria-hidden="true">
+              <ToolIcon slug={tool.slug} fallback={tool.icon} size={38} />
+            </span>
+            <div className={s.introCopy}>
+              <Title id="tool-title" className={`h-display ${s.title}`}>
+                {tool.name}
+              </Title>
+              <p className="lead">{tool.description}</p>
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <section className={`sec-mist ${s.benchSec}`} aria-label={`${tool.name} tool`}>
+        <div className="wrap">
+          <div className={s.bench}>
+            <div className={s.stage}>
+              <ToolView slug={tool.slug} />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className={s.moreSec} aria-labelledby="more-title">
+        <div className="wrap">
+          <div className={s.moreHead}>
+            <h2 id="more-title" className="h2">
+              More tools
+            </h2>
+            <Link className={`btn btn-outline ${s.allBtn}`} href="/tools">
+              All tools
+            </Link>
+          </div>
+          <ul className={`${s.grid} ${s.moreGrid}`}>
+            {others.slice(0, 3).map((t) => (
+              <li key={t.id}>
+                <ToolCard tool={toToolItem(t)} heading="h3" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </>
   );
 }

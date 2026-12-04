@@ -1,44 +1,25 @@
 import Link from "next/link";
-import { HiArrowUpRight } from "react-icons/hi2";
 import AllTools from "@/data/AllTools";
-import { categoryOf } from "@/data/toolCategories";
 import PageHead from "@/components/site/PageHead";
 import EndCta from "@/components/site/EndCta";
+import { Arrow } from "@/components/site/shapes";
 import ToolsExplorer from "@/components/tools/ToolsExplorer";
-
-const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+import { toToolItem } from "@/components/tools/ToolCard";
 
 export default function Tools() {
-  const tools = [...AllTools]
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
-    .map((tool) => ({
-      name: tool.name,
-      description: tool.description,
-      href: tool.slug,
-      date: formatDate(tool.publishedAt),
-      category: categoryOf(tool.slug),
-      icon: tool.icon,
-    }));
+  const tools = [...AllTools].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).map(toToolItem);
 
   return (
     <>
       <PageHead
-        tag="Tools"
-        title={
-          <>
-            Free tools for <span className="serif">everyday work</span>
-          </>
-        }
+        title="Free tools for everyday work"
         text={`${tools.length} small browser tools I built to support you on your professional journey. Free to use, right in your browser.`}
       />
       <ToolsExplorer tools={tools} />
       <EndCta title="Have an idea for a tool?" text="Tell me what would save you time. Good ideas end up here.">
-        <Link className="btn btn-neon" href="/contact">
+        <Link className="btn btn-ink" href="/contact">
           Send a message
-          <span className="ic">
-            <HiArrowUpRight aria-hidden="true" />
-          </span>
+          <Arrow />
         </Link>
       </EndCta>
     </>

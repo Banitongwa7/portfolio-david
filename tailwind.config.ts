@@ -1,5 +1,4 @@
 import type { Config } from "tailwindcss";
-import colors from "tailwindcss/colors";
 
 export default {
   content: [
@@ -11,8 +10,19 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Single brand color used across the site: change it here to rebrand.
-        accent: colors.emerald,
+        // The site's coral as a Tailwind scale (styles/site.css holds the tokens).
+        accent: {
+          50: "#fef4f1",
+          100: "#fde6df",
+          200: "#fbcbbd",
+          300: "#f7a28e",
+          400: "#f27a5e",
+          500: "#e85d3e",
+          600: "#c9472b",
+          700: "#a63a22",
+          800: "#86311f",
+          900: "#6e2c1e",
+        },
       },
       keyframes: {
         pop: {

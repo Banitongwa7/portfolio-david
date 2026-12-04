@@ -14,16 +14,12 @@
     "partykit:deploy": "partykit deploy"
   },
   "dependencies": {
-    "@gsap/react": "^2.1.2",
     "@microsoft/clarity": "^1.0.0",
     "@tailwindcss/typography": "^0.5.16",
     "@vercel/analytics": "^1.4.1",
     "@vercel/speed-insights": "^1.2.0",
     "flag-icons": "^7.5.0",
-    "framer-motion": "^11.18.2",
-    "gsap": "^3.15.0",
     "jspdf": "^3.0.3",
-    "lenis": "^1.3.26",
     "next": "16.0.10",
     "nodemailer": "^6.10.0",
     "object-hash": "^3.0.0",

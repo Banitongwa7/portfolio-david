@@ -4,11 +4,13 @@ import { langOf, topicOf } from "@/utils/blogMeta";
 import { formatShortDate } from "@/utils/format";
 import PageHead from "@/components/site/PageHead";
 import EndCta from "@/components/site/EndCta";
+import { Arrow } from "@/components/site/shapes";
 import BlogExplorer from "@/components/blog/BlogExplorer";
 import AllLinks from "@/data/AllLinks";
-import { HiArrowUpRight } from "react-icons/hi2";
 import { SiHashnode } from "react-icons/si";
 import s from "@/components/blog/blog.module.css";
+
+const INTRO = "Articles in French and English about developer tools, the Microsoft ecosystem and AI.";
 
 export default async function Blog() {
   let allPosts: PostType[] | null = null;
@@ -21,32 +23,24 @@ export default async function Blog() {
 
   const years = allPosts?.map((p) => new Date(p.publishedAt).getUTCFullYear()) ?? [];
   const since = years.length ? Math.min(...years) : null;
+  const count = allPosts?.length ?? 0;
 
   return (
     <>
       <PageHead
-        tag="Blog"
-        title={
-          <>
-            Notes on tools, dev <span className="serif">and AI</span>
-          </>
-        }
-        text={
-          allPosts?.length
-            ? `Articles in French and English about developer tools, the Microsoft ecosystem and AI. ${allPosts.length} articles since ${since}.`
-            : "Articles in French and English about developer tools, the Microsoft ecosystem and AI."
-        }
+        title="Notes on tools, dev and AI"
+        text={count ? `${INTRO} ${count === 1 ? "1 article" : `${count} articles`} since ${since}.` : INTRO}
       />
 
       {allPosts === null && (
         <section className={s.state}>
           <div className="wrap">
-            <div className="empty" role="alert">
-              <h3>The articles could not be loaded</h3>
+            <div className={`empty ${s.stateBox}`} role="alert">
+              <h2>The articles could not be loaded</h2>
               <p>The blog feed did not answer. Reload the page, or read the articles directly on Hashnode.</p>
-              <a className="btn btn-line" href={AllLinks.hashnode} target="_blank" rel="noopener noreferrer">
+              <a className="btn btn-outline btn-sm" href={AllLinks.hashnode} target="_blank" rel="noopener noreferrer">
                 <SiHashnode aria-hidden="true" />
-                Open the blog on Hashnode
+                Open the blog on Hashnode<span className="sr"> (opens in a new tab)</span>
               </a>
             </div>
           </div>
@@ -56,8 +50,8 @@ export default async function Blog() {
       {allPosts?.length === 0 && (
         <section className={s.state}>
           <div className="wrap">
-            <div className="empty">
-              <h3>No articles yet</h3>
+            <div className={`empty ${s.stateBox}`}>
+              <h2>No articles yet</h2>
               <p>New posts appear here as soon as they are published. Check back soon.</p>
             </div>
           </div>
@@ -81,12 +75,9 @@ export default async function Blog() {
       )}
 
       <EndCta title="Follow new articles" text="New posts appear first on Hashnode, in French or English.">
-        <a className="btn btn-neon" href={AllLinks.hashnode} target="_blank" rel="noopener noreferrer">
-          <SiHashnode aria-hidden="true" />
+        <a className="btn btn-ink" href={AllLinks.hashnode} target="_blank" rel="noopener noreferrer">
           Follow on Hashnode<span className="sr"> (opens in a new tab)</span>
-          <span className="ic">
-            <HiArrowUpRight aria-hidden="true" />
-          </span>
+          <Arrow />
         </a>
       </EndCta>
     </>

@@ -3,28 +3,81 @@
 import { useState } from "react";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import type { IconType } from "react-icons";
-import { FaGithub } from "react-icons/fa6";
-import {
-  HiArrowUpRight,
-  HiOutlineGlobeAlt,
-  HiOutlineLockClosed,
-  HiOutlineMagnifyingGlass,
-} from "react-icons/hi2";
-import AllProjects, { PRACTICES, PRACTICE_SLUG, type Practice } from "@/data/AllProjects";
+import AllProjects, { PRACTICES, PRACTICE_SLUG, type Practice, type Project } from "@/data/AllProjects";
+import { Arrow } from "@/components/site/shapes";
 import s from "./projects.module.css";
-
-type LinkKind = NonNullable<(typeof AllProjects)[number]["linkKind"]>;
-// The icon says where the button leads before the label is read.
-const LINK_ICON: Record<LinkKind, IconType> = {
-  "Open source": FaGithub,
-  "Live site": HiOutlineGlobeAlt,
-  "Product page": HiArrowUpRight,
-};
 
 type Filter = "all" | Practice;
 const FILTERS: Filter[] = ["all", "pp", "web", "ai"];
 const MAX_CHIPS = 4;
+
+// The dot on each card's practice label.
+const PRACTICE_DOT: Record<Practice, string> = {
+  pp: "var(--coral)",
+  web: "var(--azure)",
+  ai: "var(--indigo)",
+};
+
+// The icon says where the button leads before the label is read.
+type Kind = NonNullable<Project["linkKind"]> | "Private";
+const KIND_PATHS: Record<Kind, React.ReactNode> = {
+  "Product page": (
+    <>
+      <path d="M21 8l-9-5-9 5 9 5 9-5z" />
+      <path d="M3 8v8l9 5 9-5V8" />
+      <path d="M12 13v8" />
+    </>
+  ),
+  "Live site": (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18" />
+      <path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z" />
+    </>
+  ),
+  "Open source": (
+    <>
+      <path d="M8 8l-4 4 4 4" />
+      <path d="M16 8l4 4-4 4" />
+    </>
+  ),
+  Private: (
+    <>
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </>
+  ),
+};
+
+function KindIcon({ kind }: { kind: Kind }) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {KIND_PATHS[kind]}
+    </svg>
+  );
+}
+
+// How the screenshot sits in its 220px frame: cut to fill, or shown whole
+// with a wide margin (logos) or a normal one.
+const mediaClass = (p: Project) =>
+  [
+    s.media,
+    p.imageFit === "cover" ? s.cover : p.imagePad ? s.padWide : "",
+    /^#f{3}(f{3})?$/i.test(p.imageBg) ? s.onWhite : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
 const practiceFromSlug = (slug: string | null): Filter =>
   (Object.keys(PRACTICE_SLUG) as Practice[]).find((p) => PRACTICE_SLUG[p] === slug) ?? "all";
@@ -35,7 +88,7 @@ export default function ProjectsExplorer() {
   const [query, setQuery] = useState("");
 
   const needle = query.trim().toLowerCase();
-  const matches = (p: (typeof AllProjects)[number]) =>
+  const matches = (p: Project) =>
     !needle || p.name.toLowerCase().includes(needle) || p.stack.some((t) => t.toLowerCase().includes(needle));
   const list = AllProjects.filter((p) => (practice === "all" || p.practice === practice) && matches(p));
   const count = (f: Filter) => AllProjects.filter((p) => (f === "all" || p.practice === f) && matches(p)).length;
@@ -57,60 +110,77 @@ export default function ProjectsExplorer() {
               <button
                 key={f}
                 type="button"
-                className="fchip"
+                className="chip"
                 aria-pressed={practice === f}
                 onClick={() => setPractice(f)}
               >
                 {f === "all" ? "All" : PRACTICES[f]}
-                <small>{count(f)}</small>
+                <span className="chip-count">{count(f)}</span>
               </button>
             ))}
           </div>
-          <div className={s.search}>
-            <label htmlFor="pj-search" className="sr">
-              Search projects
-            </label>
-            <HiOutlineMagnifyingGlass size={18} aria-hidden="true" />
+          <label className={s.search}>
+            <span className="sr">Search projects</span>
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-4-4" />
+            </svg>
             <input
-              id="pj-search"
               type="search"
               placeholder="Search by name or technology"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-          </div>
+          </label>
         </div>
         <p className={s.count} aria-live="polite">
-          Showing <strong>{list.length}</strong> of {AllProjects.length} projects
+          Showing {list.length} of {AllProjects.length} projects
         </p>
 
         {list.length > 0 ? (
           <ul className={s.grid}>
             {list.map((p) => {
               const isPrivate = !p.link || p.link === "#";
-              const LinkIcon = LINK_ICON[p.linkKind ?? "Product page"];
+              const kind = p.linkKind ?? "Product page";
               return (
                 <li key={p.id}>
-                  <article className={s.pj}>
-                    <div className={s.media} style={{ background: p.imageBg }}>
-                      <Image
-                        src={p.image}
-                        alt={`${p.name} preview`}
-                        fill
-                        sizes="(min-width: 1080px) 380px, (min-width: 720px) 50vw, 100vw"
-                        className={`${s.img} ${p.imageFit === "cover" ? s.cover : ""} ${p.imagePad ? s.pad : ""}`}
-                      />
-                      <span className={s.badge}>{PRACTICES[p.practice]}</span>
+                  <article className={s.card}>
+                    <div className={mediaClass(p)} style={{ background: p.imageBg }}>
+                      <div className={s.frame}>
+                        <Image
+                          src={p.image}
+                          alt={`${p.name} screens`}
+                          fill
+                          sizes="(min-width: 1056px) 384px, (min-width: 712px) 50vw, 100vw"
+                          className={s.img}
+                        />
+                      </div>
+                      <span className={s.badge}>
+                        <span className={s.dot} style={{ background: PRACTICE_DOT[p.practice] }} aria-hidden="true" />
+                        {PRACTICES[p.practice]}
+                      </span>
                     </div>
                     <div className={s.body}>
-                      <h3>{p.name}</h3>
+                      <h3 className={s.name}>{p.name}</h3>
                       <p className={s.desc}>{p.description}</p>
-                      <ul className={s.tech} aria-label="Technologies">
+                      <ul className={s.stack} aria-label="Technologies">
                         {p.stack.slice(0, MAX_CHIPS).map((t) => (
-                          <li key={t}>{t}</li>
+                          <li key={t} className="tech">
+                            {t}
+                          </li>
                         ))}
                         {p.stack.length > MAX_CHIPS && (
-                          <li className={s.more}>
+                          <li className={`tech ${s.more}`}>
                             <span aria-hidden="true">+{p.stack.length - MAX_CHIPS}</span>
                             <span className="sr">{p.stack.slice(MAX_CHIPS).join(", ")}</span>
                           </li>
@@ -118,17 +188,25 @@ export default function ProjectsExplorer() {
                       </ul>
                       <div className={s.foot}>
                         {isPrivate ? (
-                          <span className={s.private}>
-                            <HiOutlineLockClosed size={16} aria-hidden="true" />
+                          <span className={`${s.kind} ${s.private}`}>
+                            <KindIcon kind="Private" />
                             Private client project
                           </span>
                         ) : (
                           <>
-                            <span className={s.kind}>{p.linkKind}</span>
-                            <a className="btn btn-ink btn-sm" href={p.link} target="_blank" rel="noopener noreferrer">
-                              <LinkIcon aria-hidden="true" />
+                            <span className={s.kind}>
+                              <KindIcon kind={kind} />
+                              {kind}
+                            </span>
+                            <a
+                              className={`btn btn-ink ${s.cta}`}
+                              href={p.link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
                               {p.linkLabel ?? "Open"}
                               <span className="sr"> {p.name} (opens in a new tab)</span>
+                              <Arrow />
                             </a>
                           </>
                         )}
@@ -141,10 +219,10 @@ export default function ProjectsExplorer() {
           </ul>
         ) : (
           <div className="empty">
-            <h3>No project matches “{query}”</h3>
-            <p>Try a technology like React, Python or Power Apps, or show every practice.</p>
-            <button className="btn btn-line" type="button" onClick={reset}>
-              Clear search and filters
+            <h3>{needle ? <>No project matches “{query.trim()}”</> : "No project in this practice yet"}</h3>
+            <p>Try another technology, or show every project again.</p>
+            <button className={`btn btn-outline ${s.reset}`} type="button" onClick={reset}>
+              Show all projects
             </button>
           </div>
         )}

@@ -1,9 +1,6 @@
-"use client";
-
-import { useState } from "react";
 import Link from "next/link";
-import { HiArrowUpRight, HiOutlineChatBubbleOvalLeft } from "react-icons/hi2";
 import AllLinks from "@/data/AllLinks";
+import { Arrow, Sparkle } from "@/components/site/shapes";
 import s from "./home.module.css";
 
 const FAQS = [
@@ -25,70 +22,45 @@ const FAQS = [
   },
 ];
 
+// Native disclosure widgets: keyboard and screen reader support for free,
+// and every answer stays in the page for search engines.
 export default function Faq() {
-  const [open, setOpen] = useState(0);
-
   return (
-    <section id="faq" className={s.faq} aria-labelledby="faq-title">
-      <span className={s.faqDeco} aria-hidden="true" />
+    <section id="faq" className="sec sec-mist" aria-labelledby="faq-title">
       <div className="wrap">
-        <span className="tag tag-dark">FAQ</span>
-        <h2 id="faq-title" className="h2">
+        <h2 id="faq-title" className={`h2 ${s.faqH}`}>
           Questions clients ask before we start
         </h2>
-        <div className={s.faqGrid}>
-          <aside className={s.start} aria-label="Start a project">
-            <span className={s.avatar} aria-hidden="true">
-              <HiOutlineChatBubbleOvalLeft />
-            </span>
-            <div className={s.startBody}>
-              <h3>Have a project in mind?</h3>
-              <p>Tell me what you need. I&apos;ll come back with questions, a scope and an estimate.</p>
-              <div className="cta-row">
-                <a className="btn btn-ink" href={AllLinks.needService} target="_blank" rel="noopener noreferrer">
-                  Start a project<span className="sr"> (opens in a new tab)</span>
-                  <span className="ic">
-                    <HiArrowUpRight aria-hidden="true" />
-                  </span>
-                </a>
-                <Link className="btn btn-line" href="/contact">
-                  Send a message
-                </Link>
-              </div>
+        <div className={s.faqRow}>
+          <aside className={s.ask} aria-labelledby="ask-title">
+            <Sparkle size={48} fill="rgba(255, 255, 255, 0.55)" className={s.askSpark} />
+            <h3 id="ask-title">Have a project in mind?</h3>
+            <p>Tell me what you need. I&apos;ll come back with questions, a scope and an estimate.</p>
+            <div className={s.askActions}>
+              <a className="btn btn-ink" href={AllLinks.needService} target="_blank" rel="noopener noreferrer">
+                Start a project<span className="sr"> (opens in a new tab)</span>
+                <Arrow />
+              </a>
+              <Link className="btn btn-white" href="/contact">
+                Send a message
+              </Link>
             </div>
           </aside>
-          <div>
-            {FAQS.map((item, i) => {
-              const isOpen = open === i;
-              return (
-                <div key={item.q} className={isOpen ? `${s.faqItem} ${s.isOpen}` : s.faqItem}>
-                  <h3>
-                    <button
-                      type="button"
-                      className={s.faqBtn}
-                      id={`faq-q-${i}`}
-                      aria-expanded={isOpen}
-                      aria-controls={`faq-a-${i}`}
-                      onClick={() => setOpen(isOpen ? -1 : i)}
-                    >
-                      <span>{item.q}</span>
-                      <span className={s.faqIcon} aria-hidden="true" />
-                    </button>
-                  </h3>
-                  <div
-                    className={s.faqBody}
-                    id={`faq-a-${i}`}
-                    role="region"
-                    aria-labelledby={`faq-q-${i}`}
-                    aria-hidden={!isOpen}
-                  >
-                    <div className={s.faqInner}>
-                      <p>{item.a}</p>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+          <div className={s.faqList}>
+            {FAQS.map((item, i) => (
+              <details key={item.q} className={s.faqItem} open={i === 0}>
+                <summary>
+                  {item.q}
+                  <span className={s.faqIcon} aria-hidden="true">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
+                      <path d="M5 12h14" />
+                      <path className={s.faqPlus} d="M12 5v14" />
+                    </svg>
+                  </span>
+                </summary>
+                <p>{item.a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </div>
