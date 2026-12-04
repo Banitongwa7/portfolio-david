@@ -16,7 +16,7 @@
  *   .tech            small grey technology chip
  *   .pill + .pill-coral | .pill-sky | .pill-sun | .pill-lilac | .pill-white   labels
  *   .card            white card with a hairline border
- *   .sky-head        sky page head (PageHead); .sky-lines adds the two rules
+ *   .sky-head        sky page head (PageHead); .sky-lines paints the sky
  *   .empty           empty state
  *   .only-wide       hidden at 900px and below
  *   .sr              visually hidden
@@ -25,7 +25,6 @@
 :root {
   --sky: #e3f0fa;
   --sky-line: #cbddee;
-  --sky-line-2: #d6e6f3;
   --mist: #f6f9fc;
   --ink: #1d1d27;
   --body: #4f5866;
@@ -342,15 +341,9 @@ body {
   line-height: 1.55;
 }
 
-/* Sky backgrounds carry two thin vertical rules on wide screens. */
+/* Plain sky background, shared by the navigation and the page heads. */
 .sky-lines {
-  background: linear-gradient(var(--sky-line), var(--sky-line)) 63% 0 / 1.5px 100% no-repeat,
-    linear-gradient(var(--sky-line-2), var(--sky-line-2)) 90% 0 / 1.5px 100% no-repeat, var(--sky);
-}
-@media (max-width: 900px) {
-  .sky-lines {
-    background: var(--sky);
-  }
+  background: var(--sky);
 }
 
 /* Navigation */

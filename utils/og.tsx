@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { HEX_D, SPARK_D } from "@/components/site/shapes";
 
 // Shared look of the share images (app/opengraph-image.tsx and the blog's),
-// matching the site: sky background with its two rules, ink type, coral
+// matching the site: sky background, ink type, coral
 // hexagons. Satori reads woff/ttf only, so the cards use the Archivo files in
 // assets/fonts (OFL licensed) rather than the site's Google fonts.
 
@@ -11,8 +11,6 @@ export const OG_SIZE = { width: 1200, height: 630 };
 
 export const OG = {
   sky: "#E3F0FA",
-  skyLine: "#CBDDEE",
-  skyLine2: "#D6E6F3",
   ink: "#1D1D27",
   body: "#4F5866",
   coral: "#F27A5E",
@@ -43,16 +41,6 @@ export function OgLogo() {
       David
       <div style={{ display: "flex", color: OG.coral }}>.</div>
     </div>
-  );
-}
-
-// The two vertical rules every sky header carries.
-export function OgSkyLines({ width }: { width: number }) {
-  return (
-    <>
-      <div style={{ position: "absolute", left: width * 0.63, top: 0, width: 2, height: OG_SIZE.height, backgroundColor: OG.skyLine }} />
-      <div style={{ position: "absolute", left: width * 0.9, top: 0, width: 2, height: OG_SIZE.height, backgroundColor: OG.skyLine2 }} />
-    </>
   );
 }
 

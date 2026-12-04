@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { SITE_NAME, SITE_ROLE, SITE_URL } from "@/utils/site";
-import { OG, OG_SIZE, OgHex, OgLogo, OgSkyLines, OgSparkle, loadOgFonts } from "@/utils/og";
+import { OG, OG_SIZE, OgHex, OgLogo, OgSparkle, loadOgFonts } from "@/utils/og";
 
 export const alt = `${SITE_NAME} — ${SITE_ROLE}`;
 export const size = OG_SIZE;
@@ -23,7 +23,6 @@ export default async function OpenGraphImage() {
           fontFamily: "Archivo",
         }}
       >
-        <OgSkyLines width={size.width} />
         <OgHex size={300} fill={OG.coral} style={{ right: 120, top: 170 }} />
         <OgHex size={300} stroke={OG.ink} style={{ right: 80, top: 200 }} />
         <OgSparkle size={54} fill={OG.azure} style={{ right: 420, top: 150 }} />
