@@ -202,20 +202,6 @@
   border-radius: 50%;
   background: #f2a33a;
 }
-.open {
-  position: absolute;
-  left: 0;
-  bottom: 9%;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 18px;
-  border-radius: 999px;
-  background: #fff;
-  box-shadow: 0 18px 40px -18px rgba(29, 29, 39, 0.35);
-  font-size: 14px;
-  font-weight: 600;
-}
 
 /* The site's one entrance: the words settle in, then the portrait rises. */
 .heroCopy > * {
@@ -235,9 +221,6 @@
 }
 .portrait {
   animation: portraitIn 0.8s 0.12s var(--ease-out) both;
-}
-.open {
-  animation: up 0.5s 0.6s var(--ease-out) both;
 }
 
 /* Teams band: an ink ribbon tilted over the hero's bottom edge. */

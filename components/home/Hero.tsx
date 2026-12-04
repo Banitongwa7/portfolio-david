@@ -84,10 +84,6 @@ export default function Hero() {
             <span className={s.dot1} aria-hidden="true" />
             <span className={s.dot2} aria-hidden="true" />
             <Sparkle size={28} fill="var(--pink)" className={s.spark2} />
-            <figcaption className={s.open}>
-              <span className={s.live} aria-hidden="true" />
-              Open to new projects
-            </figcaption>
           </figure>
         </div>
       </section>
