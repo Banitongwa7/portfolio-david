@@ -30,8 +30,10 @@
   cursor: text;
   transition: border-color 0.2s;
 }
-.search:hover {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .search:hover {
+    border-color: var(--ink);
+  }
 }
 /* The whole field shows focus, not the bare input inside it. */
 .search:focus-within {
@@ -82,6 +84,29 @@
   border-radius: var(--r-lg);
   border: 1px solid var(--line);
   background: #fff;
+  transition:
+    border-color var(--dur),
+    box-shadow var(--dur),
+    translate 0.35s var(--ease-out);
+}
+/* The card lifts and its screenshot leans in, on hover only where a pointer
+   can hover, and while a link inside it has keyboard focus. */
+.img {
+  transition: scale 0.7s var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: var(--sky-line);
+    box-shadow: 0 24px 48px -32px rgba(29, 29, 39, 0.4);
+    translate: 0 -4px;
+  }
+  .card:hover .img {
+    scale: 1.04;
+  }
+}
+.card:has(:focus-visible) {
+  border-color: var(--sky-line);
+  box-shadow: 0 24px 48px -32px rgba(29, 29, 39, 0.4);
 }
 
 /* 220px picture frame. The screenshot sits 24px in by default. */

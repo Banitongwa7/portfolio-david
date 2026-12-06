@@ -24,15 +24,33 @@ export default {
           900: "#6e2c1e",
         },
       },
+      // Animations the tools use (WebRTC Hub, Color Generator). Same easing
+      // as the rest of the site, no overshoot; styles/site.css stills them
+      // for visitors who ask for reduced motion.
       keyframes: {
-        pop: {
-          "0%": { transform: "scale(.6)", opacity: "0" },
-          "60%": { transform: "scale(1.15)", opacity: "1" },
-          "100%": { transform: "scale(1)", opacity: "1" },
+        "fade-in": {
+          from: { opacity: "0", transform: "translateY(8px)" },
+          to: { opacity: "1", transform: "none" },
+        },
+        "slide-up": {
+          from: { opacity: "0", transform: "translateY(16px)" },
+          to: { opacity: "1", transform: "none" },
+        },
+        "fade-in-out": {
+          "0%, 100%": { opacity: "0" },
+          "15%, 85%": { opacity: "1" },
+        },
+        shake: {
+          "0%, 100%": { transform: "translateX(0)" },
+          "20%, 60%": { transform: "translateX(-6px)" },
+          "40%, 80%": { transform: "translateX(6px)" },
         },
       },
       animation: {
-        pop: "pop 260ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "fade-in": "fade-in 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both",
+        "slide-up": "slide-up 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both",
+        "fade-in-out": "fade-in-out 2s ease-in-out both",
+        shake: "shake 400ms ease-in-out",
       },
       backgroundImage: {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',

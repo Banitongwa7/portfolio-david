@@ -55,11 +55,25 @@
   --display: var(--font-display), "Bricolage Grotesque", system-ui, sans-serif;
   --text: var(--font-body), "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 0.15s;
+  --dur: 0.25s;
+  --nav-h: 90px;
+  /* Lets height transitions reach "auto" (the FAQ answers). Browsers without
+     support simply open and close instantly. */
+  interpolate-size: allow-keywords;
 }
 
 html {
   background: #fff;
   scroll-behavior: smooth;
+  /* Anchored headings land below the sticky navigation. */
+  scroll-padding-top: calc(var(--nav-h) - 8px);
+}
+
+/* RevealScope's wrapper (components/motion) must not affect layout. */
+.reveal-scope {
+  display: contents;
 }
 
 body {
@@ -139,7 +153,7 @@ body {
 
 /* Sections */
 .sec {
-  padding-block: clamp(72px, 8vw, 104px);
+  padding-block: clamp(56px, 8vw, 104px);
 }
 .sec-mist {
   background: var(--mist);
@@ -164,15 +178,21 @@ body {
   line-height: 1.2;
   text-align: center;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s var(--ease-out);
+  transition:
+    background-color var(--dur),
+    color var(--dur),
+    border-color var(--dur),
+    scale var(--dur-fast) var(--ease-press);
 }
 .btn svg {
   flex: none;
   width: 16px;
   height: 16px;
+  transition: translate var(--dur) var(--ease-out);
 }
-.btn:active {
-  transform: translateY(1px);
+/* A small press, released smoothly. */
+.btn:active:not(:disabled) {
+  scale: 0.96;
 }
 .btn:disabled {
   opacity: 0.55;
@@ -183,32 +203,103 @@ body {
   border-color: var(--ink);
   color: #fff;
 }
-.btn-ink:hover {
-  background: #33333f;
-  border-color: #33333f;
-}
 .btn-outline {
   background: transparent;
   border-color: var(--ink);
   color: var(--ink);
-}
-.btn-outline:hover {
-  background: var(--ink);
-  color: #fff;
 }
 .btn-white {
   background: #fff;
   border-color: #fff;
   color: var(--ink);
 }
-.btn-white:hover {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fff;
-}
 .btn-sm {
   min-height: 46px;
   padding: 0 22px;
+}
+/* Hover styles only where a pointer can hover, so a tap never leaves a
+   button stuck in its hover colours. */
+@media (hover: hover) {
+  .btn-ink:hover {
+    background: #33333f;
+    border-color: #33333f;
+  }
+  .btn-outline:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+  .btn-white:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+  }
+  /* The trailing arrow leans the way it points. */
+  .btn:hover:not(:disabled) > svg:last-child {
+    translate: 2px -2px;
+  }
+}
+
+/* Icon cross-fade (components/site/IconSwap.tsx): the leaving icon shrinks
+   to a quarter and blurs out while the other grows in. No overshoot. */
+.icon-swap {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+}
+.icon-swap > * {
+  grid-area: 1 / 1;
+  display: grid;
+  transition:
+    opacity 0.3s var(--ease-press),
+    scale 0.3s var(--ease-press),
+    filter 0.3s var(--ease-press);
+}
+.icon-swap-on,
+.icon-swap[data-active] .icon-swap-off {
+  opacity: 0;
+  scale: 0.25;
+  filter: blur(4px);
+}
+.icon-swap[data-active] .icon-swap-on {
+  opacity: 1;
+  scale: 1;
+  filter: blur(0);
+}
+
+/* A row of buttons that become full width on phones. */
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+@media (max-width: 480px) {
+  .btn-row > .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* A row (filters, tabs) that scrolls sideways on phones instead of wrapping
+   onto three or four lines. It bleeds to the screen edges and fades there. */
+@media (max-width: 640px) {
+  .scroll-row {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 24px;
+    scrollbar-width: none;
+    margin-inline: -24px;
+    /* Room for the focus outline, which would be cut at the edges. */
+    padding: 6px 24px;
+    mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent);
+  }
+  .scroll-row::-webkit-scrollbar {
+    display: none;
+  }
+  .scroll-row > * {
+    flex: none;
+    scroll-snap-align: start;
+  }
 }
 
 /* Filters */
@@ -226,10 +317,19 @@ body {
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  transition:
+    background-color var(--dur),
+    color var(--dur),
+    border-color var(--dur),
+    scale var(--dur-fast) var(--ease-press);
 }
-.chip:hover {
-  border-color: var(--ink);
+.chip:active {
+  scale: 0.96;
+}
+@media (hover: hover) {
+  .chip:hover {
+    border-color: var(--ink);
+  }
 }
 .chip[aria-pressed="true"] {
   background: var(--ink);
@@ -243,6 +343,7 @@ body {
   color: var(--body);
   font-size: 12px;
   font-weight: 700;
+  transition: background-color var(--dur), color var(--dur);
 }
 .chip[aria-pressed="true"] .chip-count {
   background: var(--coral);
@@ -267,6 +368,14 @@ body {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+  transition:
+    background-color var(--dur),
+    color var(--dur),
+    box-shadow var(--dur),
+    scale var(--dur-fast) var(--ease-press);
+}
+.seg button:active {
+  scale: 0.96;
 }
 .seg button[aria-pressed="true"] {
   background: #fff;
@@ -348,18 +457,41 @@ body {
 
 /* Navigation */
 /* The bar overlaps the sky section below by a pixel, so no white seam shows
-   between them at fractional zoom levels. */
+   between them at fractional zoom levels. It sticks to the top: once the page
+   has scrolled it turns white and frosted, it slides away while reading down
+   and comes back on the way up (NavBar.tsx sets the data attributes). Its
+   height never changes, so the page below never jumps. */
 .nav {
-  position: relative;
-  z-index: 20;
+  position: sticky;
+  top: 0;
+  z-index: 40;
   margin-bottom: -1px;
+  transition:
+    translate 0.35s var(--ease-out),
+    background-color var(--dur),
+    box-shadow var(--dur);
+}
+.nav[data-scrolled] {
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: 0 1px 0 var(--line), 0 12px 32px -28px rgba(29, 29, 39, 0.4);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+}
+.nav[data-hidden]:not(:focus-within) {
+  translate: 0 -100%;
+  box-shadow: none;
 }
 .nav-in {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  padding-block: 22px;
+  height: var(--nav-h);
+}
+@media (max-width: 640px) {
+  :root {
+    --nav-h: 76px;
+  }
 }
 /* The logo is the word alone; the link keeps a 44px-tall target. */
 .logo {
@@ -390,16 +522,29 @@ body {
   font-size: 15px;
   font-weight: 500;
   color: var(--body);
-  transition: color 0.2s;
+  transition: color var(--dur);
 }
-.nav-links a:hover,
 .nav-links a[aria-current="page"] {
   color: var(--ink);
+}
+/* The current page keeps a coral underline; on hover a thin ink one grows
+   from the left. Both are the same line, so they never stack. Every label
+   reserves the bold width, so the bar never shifts when the page changes. */
+.nav-links a::before {
+  content: attr(data-label);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 700;
+}
+.nav-links a {
+  flex-direction: column;
+  justify-content: center;
 }
 .nav-links a[aria-current="page"] {
   font-weight: 700;
 }
-.nav-links a[aria-current="page"]::after {
+.nav-links a::after {
   content: "";
   position: absolute;
   left: 0;
@@ -407,15 +552,30 @@ body {
   bottom: 6px;
   height: 2px;
   border-radius: 2px;
+  background: var(--ink);
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 0.3s var(--ease-out), background-color var(--dur);
+}
+.nav-links a[aria-current="page"]::after {
   background: var(--coral);
+  scale: 1 1;
+}
+@media (hover: hover) {
+  .nav-links a:hover {
+    color: var(--ink);
+  }
+  .nav-links a:hover::after {
+    scale: 1 1;
+  }
 }
 .nav-end {
   display: flex;
   align-items: center;
   gap: 10px;
 }
-.menu-btn {
-  display: none;
+.menu-btn,
+.mmenu-close {
   place-items: center;
   width: 46px;
   height: 46px;
@@ -425,6 +585,14 @@ body {
   background: transparent;
   color: var(--ink);
   cursor: pointer;
+  transition: scale var(--dur-fast) var(--ease-press);
+}
+.menu-btn:active,
+.mmenu-close:active {
+  scale: 0.92;
+}
+.menu-btn {
+  display: none;
 }
 @media (max-width: 900px) {
   .nav-links,
@@ -444,31 +612,25 @@ body {
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  padding: 22px 24px 32px;
+  padding: 0 24px 32px;
   background: var(--sky);
   color: var(--ink);
   font-family: var(--text);
-  animation: fadeIn 0.2s ease-out both;
+  /* NavBar.tsx animates it in and out with GSAP. */
 }
 .mmenu-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  /* Same height as the bar, so the close button sits where the menu button was. */
+  flex: none;
+  height: var(--nav-h);
 }
 .mmenu-close {
   display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1.5px solid var(--ink);
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
 }
 .mmenu-list {
-  margin-top: 40px;
+  margin-top: 18px;
 }
 .mmenu-list a {
   display: flex;
@@ -480,6 +642,12 @@ body {
   font-size: 30px;
   font-weight: 700;
   letter-spacing: -0.03em;
+}
+.mmenu-list a svg {
+  transition: translate var(--dur) var(--ease-out);
+}
+.mmenu-list a:active svg {
+  translate: 3px -3px;
 }
 .mmenu-list a[aria-current="page"] {
   color: var(--coral-text);
@@ -542,6 +710,36 @@ body {
   position: absolute;
 }
 
+/* Entrance of every inner page. It is CSS, so it runs from the first paint
+   and again after each client-side navigation (the head is new DOM): the
+   words settle in one after the other, then the shapes pop and drift. */
+.sky-head-copy > * {
+  animation: enter 0.6s var(--ease-out) both;
+}
+.sky-head-copy > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.sky-head-copy > :nth-child(n + 3) {
+  animation-delay: 0.16s;
+}
+.head-art > * {
+  animation:
+    pop-in 0.7s var(--ease-out) both,
+    float 7s ease-in-out infinite;
+}
+.head-art > :nth-child(1) {
+  animation-delay: 0.12s, 0.8s;
+}
+.head-art > :nth-child(2) {
+  animation-delay: 0.22s, 1.6s;
+}
+.head-art > :nth-child(3) {
+  animation-delay: 0.32s, 1.2s;
+}
+.head-art > :nth-child(4) {
+  animation-delay: 0.42s, 2s;
+}
+
 /* Closing call to action (components/site/EndCta.tsx) */
 .end {
   padding: clamp(56px, 7vw, 96px) 24px;
@@ -559,6 +757,20 @@ body {
 .end-card > svg {
   position: absolute;
   pointer-events: none;
+}
+/* The shapes turn a few degrees as the card crosses the screen. Decorative,
+   so browsers without scroll-driven animations just show them still. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    .end-card > svg {
+      animation: drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+    .end-card > svg:nth-of-type(2) {
+      animation-direction: reverse;
+    }
+  }
 }
 .end-in {
   position: relative;
@@ -597,8 +809,28 @@ body {
 }
 .foot-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
   gap: 40px 32px;
+}
+/* Tablets: the brand takes the first row, the three link columns share the
+   second, so no column is left alone. */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .foot-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .foot-brand {
+    grid-column: 1 / -1;
+  }
+}
+/* Phones: links in two columns under the brand. */
+@media (max-width: 640px) {
+  .foot-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 20px;
+  }
+  .foot-brand {
+    grid-column: 1 / -1;
+  }
 }
 .foot-brand {
   display: flex;
@@ -629,12 +861,21 @@ body {
   border: 1px solid var(--night-line);
   color: #fff;
   font-size: 18px;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  transition:
+    background-color var(--dur),
+    color var(--dur),
+    border-color var(--dur),
+    scale var(--dur-fast) var(--ease-press);
 }
-.round-links a:hover {
-  background: #fff;
-  border-color: #fff;
-  color: var(--ink);
+.round-links a:active {
+  scale: 0.92;
+}
+@media (hover: hover) {
+  .round-links a:hover {
+    background: #fff;
+    border-color: #fff;
+    color: var(--ink);
+  }
 }
 .foot-col {
   display: flex;
@@ -655,10 +896,23 @@ body {
   min-height: 32px;
   color: var(--night-text);
   overflow-wrap: anywhere;
-  transition: color 0.2s;
+  transition: color var(--dur);
 }
-.foot-col a:hover {
-  color: #fff;
+@media (hover: hover) {
+  .foot-col a:hover {
+    color: #fff;
+  }
+}
+/* Touch screens get full-size targets. */
+@media (pointer: coarse) {
+  .foot-col a,
+  .foot-col span {
+    min-height: 44px;
+  }
+  .round-links a {
+    width: 44px;
+    height: 44px;
+  }
 }
 .foot-col a.foot-accent {
   color: var(--coral-soft);
@@ -678,8 +932,9 @@ body {
 }
 .foot-legal-links {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 20px;
+  gap: 0 20px;
 }
 .foot-legal button {
   display: inline-flex;
@@ -692,8 +947,10 @@ body {
   font: inherit;
   cursor: pointer;
 }
-.foot-legal button:hover {
-  color: #fff;
+@media (hover: hover) {
+  .foot-legal button:hover {
+    color: #fff;
+  }
 }
 
 /* Cookie banner (components/site/ConsentManager.tsx). Bottom left, away
@@ -734,45 +991,105 @@ body {
   min-height: 46px;
   padding: 0 16px;
 }
+/* Phones: a slim sheet along the bottom edge instead of a card covering
+   almost half the screen. */
+@media (max-width: 480px) {
+  /* Pinned to both edges rather than sized with 100vw, which counts the
+     scrollbar and would overflow where scrollbars take space. */
+  .consent {
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    padding: 14px 16px 16px;
+  }
+  .consent h2 {
+    font-size: 15px;
+  }
+  .consent p {
+    margin-top: 4px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .consent-actions {
+    margin-top: 12px;
+  }
+  .consent-actions .btn {
+    min-height: 44px;
+  }
+}
 
-/* Motion: one entrance on the home hero, plus small reveals for menus and
-   banners. Everything is still for people who ask for reduced motion. */
-@keyframes fadeIn {
+/* Motion. Page heads and the home hero enter in CSS from the first paint;
+   GSAP (components/motion) handles scroll reveals, the menu and filters.
+   Only transform, opacity and a light blur move, and nothing overshoots.
+   Keyframes here are global, so their names avoid Tailwind's (pulse, ping,
+   spin, bounce), which the tools use. */
+@keyframes enter {
   from {
     opacity: 0;
+    translate: 0 16px;
+    filter: blur(4px);
   }
 }
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    translate: 0 16px;
   }
 }
-@keyframes rise {
+@keyframes pop-in {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    scale: 0.8;
   }
 }
-@keyframes pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(31, 182, 115, 0.45);
-  }
+@keyframes float {
   50% {
-    box-shadow: 0 0 0 6px rgba(31, 182, 115, 0);
+    translate: 0 -6px;
+  }
+}
+@keyframes drift {
+  from {
+    rotate: -8deg;
+  }
+  to {
+    rotate: 8deg;
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
   }
 }
 
+/* Reduced motion: everything lands in its final state at once. Delays go
+   too, or delayed entrances would sit invisible for a moment. The toast
+   progress bar is left alone: react-toastify closes a toast when that bar's
+   animation ends, so shortening it would close every toast instantly. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  *,
+  *:not(.Toastify__progress-bar),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* Printed pages show every block, revealed or not. */
+@media print {
+  [data-reveal],
+  [data-flip-id] {
+    opacity: 1 !important;
+    visibility: visible !important;
+    transform: none !important;
+  }
+  .nav {
+    position: static;
   }
 }

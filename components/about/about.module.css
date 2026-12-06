@@ -26,6 +26,17 @@
   margin-top: 26px;
   max-width: 54ch;
 }
+/* Entrance, from the first paint: the words settle in one after the other,
+   then the portrait rises and its small shapes start to drift. */
+.heroCopy > * {
+  animation: enter 0.6s var(--ease-out) both;
+}
+.heroCopy > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+.heroCopy > :nth-child(3) {
+  animation-delay: 0.16s;
+}
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -40,6 +51,7 @@
   min-width: 260px;
   margin-inline: auto;
   aspect-ratio: 5 / 6;
+  animation: rise 0.8s 0.12s var(--ease-out) both;
 }
 .portrait > * {
   position: absolute;
@@ -73,6 +85,7 @@
 .portraitSpark {
   left: 0;
   top: 4%;
+  animation: float 7s 1s ease-in-out infinite;
 }
 .portraitDot {
   right: 4%;
@@ -81,6 +94,7 @@
   height: 12px;
   border-radius: 50%;
   background: var(--indigo);
+  animation: float 6s 1.5s ease-in-out infinite;
 }
 
 /* Quick facts */
@@ -119,6 +133,17 @@
 .flags {
   display: flex;
   gap: 6px;
+}
+/* Phones: two facts per row instead of a tall single column. */
+@media (max-width: 640px) {
+  .facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
+    padding: 24px 20px;
+  }
+  .fact dd {
+    font-size: 15px;
+  }
 }
 .flags img {
   width: 24px;
@@ -286,12 +311,31 @@
   color: var(--body);
 }
 
-/* Timeline: a sky rule with a dot per role; the current role is coral. */
+/* Timeline: a sky rule with a dot per role; the current role is coral. An
+   ink rule draws itself over the sky one while scrolling (TimelineMotion
+   sets --line from 0 to 1). The transparent border keeps the dots centred. */
 .timeline {
+  position: relative;
   flex: 1 1 520px;
   min-width: 0;
   margin-left: 7px;
-  border-left: 2px solid var(--sky-line);
+  border-left: 2px solid transparent;
+}
+.timeline::before,
+.timeline::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--sky-line);
+}
+.timeline::after {
+  background: var(--ink);
+  transform-origin: top;
+  scale: 1 var(--line, 1);
 }
 .role {
   position: relative;
@@ -309,6 +353,7 @@
   border-radius: 50%;
   border: 2px solid var(--ink);
   background: var(--sky);
+  z-index: 1;
 }
 .role.now .dot {
   border: 0;
@@ -363,4 +408,23 @@
   height: 14px;
   object-fit: cover;
   border-radius: 3px;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+    filter: blur(4px);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+}
+@keyframes float {
+  50% {
+    translate: 0 -6px;
+  }
 }

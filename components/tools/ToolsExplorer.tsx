@@ -6,6 +6,7 @@ import { Arrow, Hex } from "@/components/site/shapes";
 import { TOOL_CATEGORIES, type ToolCategory } from "@/data/toolCategories";
 import ToolCard, { type ToolListItem } from "./ToolCard";
 import { TILE_BG } from "./toolArt";
+import { useFlipFilter } from "@/components/motion/useFlipFilter";
 import s from "./tools.module.css";
 
 type Filter = "all" | ToolCategory;
@@ -22,18 +23,25 @@ const POLL = [
 // above the grid while its family (or every family) is shown.
 export default function ToolsExplorer({ tools }: { tools: ToolListItem[] }) {
   const [filter, setFilter] = useState<Filter>("all");
+  // Cards glide to their new place when the category changes.
+  const { scope, capture } = useFlipFilter<HTMLElement>(filter);
+  const pick = (next: Filter) => {
+    if (next === filter) return;
+    capture();
+    setFilter(next);
+  };
   const list = tools.filter((t) => filter === "all" || t.category === filter);
   const featured = tools[0];
   const showFeatured = featured !== undefined && list.includes(featured);
   const rest = list.filter((t) => t !== featured);
 
   return (
-    <section className={s.panel} aria-label="All tools">
+    <section ref={scope} className={s.panel} aria-label="All tools">
       <div className="wrap">
         <div className={s.toolbar}>
-          <div className={s.filters} role="group" aria-label="Filter by category">
+          <div className={`scroll-row ${s.filters}`} role="group" aria-label="Filter by category">
             {FILTERS.map((f) => (
-              <button key={f} type="button" className="chip" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+              <button key={f} type="button" className="chip" aria-pressed={filter === f} onClick={() => pick(f)}>
                 {f === "all" ? "All" : TOOL_CATEGORIES[f]}
                 <span className="chip-count">{tools.filter((t) => f === "all" || t.category === f).length}</span>
               </button>
@@ -45,7 +53,7 @@ export default function ToolsExplorer({ tools }: { tools: ToolListItem[] }) {
         </div>
 
         {showFeatured && (
-          <Link className={s.feat} href={featured.href}>
+          <Link className={s.feat} href={featured.href} data-flip-id="featured">
             <Hex size={260} stroke="var(--night-line)" className={s.featHex} />
             <div className={s.featCopy}>
               <div className={s.featTop}>
@@ -92,7 +100,7 @@ export default function ToolsExplorer({ tools }: { tools: ToolListItem[] }) {
         {rest.length > 0 && (
           <ul className={`${s.grid} ${s.listGrid}`}>
             {rest.map((tool) => (
-              <li key={tool.href}>
+              <li key={tool.href} data-flip-id={tool.href}>
                 <ToolCard tool={tool} />
               </li>
             ))}

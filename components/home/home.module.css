@@ -35,10 +35,18 @@
   min-height: 44px;
   font-size: 15px;
   font-weight: 700;
-  transition: color 0.2s;
+  transition: color var(--dur);
 }
-.textLink:hover {
-  color: var(--coral-text);
+.textLink svg {
+  transition: translate var(--dur) var(--ease-out);
+}
+@media (hover: hover) {
+  .textLink:hover {
+    color: var(--coral-text);
+  }
+  .textLink:hover svg {
+    translate: 2px -2px;
+  }
 }
 .tileSky {
   background: var(--sky);
@@ -70,7 +78,7 @@
 /* Hero */
 .hero {
   position: relative;
-  padding-bottom: 96px;
+  padding-bottom: clamp(80px, 9vw, 96px);
 }
 .heroIn {
   position: relative;
@@ -135,6 +143,26 @@
   line-height: 1;
   letter-spacing: -0.03em;
 }
+/* Phones: the three figures share one row. */
+@media (max-width: 520px) {
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 40px;
+  }
+  /* Figures line up at the top even when one label wraps and another doesn't. */
+  .stats div {
+    justify-content: flex-end;
+  }
+  .stats dt {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .stats dd {
+    font-size: 32px;
+  }
+}
 
 .portrait {
   position: relative;
@@ -160,9 +188,11 @@
 }
 .hexBack {
   transform: translate(-7%, 6%);
+  animation: settleBack 1s 0.35s var(--ease-out) both;
 }
 .hexLine {
   transform: translate(7%, -4%) scale(1.03);
+  animation: settleLine 1s 0.45s var(--ease-out) both;
 }
 .photo {
   position: absolute;
@@ -186,6 +216,25 @@
   right: 2%;
   bottom: 12%;
 }
+/* The small shapes around the portrait drift slowly, each on its own beat. */
+.spark1,
+.spark2 {
+  animation:
+    float 7s 1s ease-in-out infinite,
+    twinkle 9s 1s ease-in-out infinite;
+}
+.spark2 {
+  animation-duration: 8s, 11s;
+  animation-delay: 1.6s, 1.6s;
+}
+.dot1,
+.dot2 {
+  animation: float 6s 1.3s ease-in-out infinite;
+}
+.dot2 {
+  animation-duration: 7.5s;
+  animation-delay: 2s;
+}
 .dot1 {
   right: 3%;
   top: 4%;
@@ -203,7 +252,7 @@
   background: #f2a33a;
 }
 
-/* The site's one entrance: the words settle in, then the portrait rises. */
+/* The hero's entrance: the words settle in, then the portrait rises. */
 .heroCopy > * {
   animation: up 0.6s var(--ease-out) both;
 }
@@ -270,6 +319,14 @@
   font-size: clamp(19px, 2vw, 23px);
   letter-spacing: -0.02em;
   color: #fff;
+}
+/* Phones: names flow from the left instead of being pushed to both edges. */
+@media (max-width: 640px) {
+  .bandRow ul {
+    justify-content: flex-start;
+    gap: 6px 22px;
+    font-size: 18px;
+  }
 }
 
 /* About */
@@ -427,6 +484,11 @@
   height: clamp(220px, 26vw, 330px);
   overflow: hidden;
 }
+.leadMedia img,
+.thumb img,
+.toolTile svg {
+  transition: scale 0.6s var(--ease-out);
+}
 .leadBody {
   padding: 28px;
 }
@@ -476,11 +538,30 @@
   border: 1px solid var(--line);
   border-radius: 24px;
   background: #fff;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color var(--dur),
+    box-shadow var(--dur),
+    translate 0.35s var(--ease-out);
 }
-.sideCard:hover {
+/* Cards lift and their picture leans in, on hover only where a pointer can
+   hover (a tap never leaves a card raised) and for keyboard focus. */
+@media (hover: hover) and (pointer: fine) {
+  .sideCard:hover,
+  .toolCard:hover {
+    border-color: var(--sky-line);
+    box-shadow: 0 22px 44px -28px rgba(29, 29, 39, 0.4);
+    translate: 0 -4px;
+  }
+  .sideCard:hover .thumb img,
+  .toolCard:hover .toolTile svg,
+  .lead:hover .leadMedia img {
+    scale: 1.05;
+  }
+}
+.sideCard:focus-visible,
+.toolCard:focus-visible {
   border-color: var(--sky-line);
-  box-shadow: 0 18px 40px -28px rgba(29, 29, 39, 0.35);
+  translate: 0 -4px;
 }
 .thumb {
   position: relative;
@@ -515,13 +596,54 @@
   line-height: 1.5;
   color: var(--body);
 }
+@media (max-width: 480px) {
+  .sideCard {
+    gap: 14px;
+    padding: 12px;
+  }
+  .thumb {
+    width: 88px;
+    height: 88px;
+  }
+  .sideName {
+    font-size: 19px;
+  }
+}
 
 /* Journey */
 .jobs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
   margin: 48px 0 24px;
+}
+@media (max-width: 1023px) {
+  .jobs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Phones: one row to swipe through; the next card peeks in at the edge. */
+@media (max-width: 640px) {
+  .jobs {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 78%;
+    gap: 12px;
+    margin: 36px -24px 16px;
+    padding: 4px 24px 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 24px;
+    scrollbar-width: none;
+  }
+  .jobs::-webkit-scrollbar {
+    display: none;
+  }
+  .job {
+    min-height: 184px;
+    scroll-snap-align: start;
+  }
 }
 .job {
   display: flex;
@@ -585,7 +707,7 @@
 /* Process */
 .steps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 32px;
   margin-top: 56px;
   text-align: center;
@@ -621,6 +743,31 @@
   line-height: 1.6;
   color: var(--body);
 }
+/* Below three columns: compact rows, the number beside its text. */
+@media (max-width: 899px) {
+  .steps {
+    grid-template-columns: minmax(0, 560px);
+    justify-content: center;
+    gap: 28px;
+    margin-top: 40px;
+    text-align: left;
+  }
+  .steps li {
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    column-gap: 18px;
+  }
+  .stepNum {
+    grid-row: span 2;
+  }
+  .steps h3 {
+    margin: 4px 0 6px;
+  }
+  .steps p {
+    max-width: none;
+    margin: 0;
+  }
+}
 
 /* Tools */
 .toolsText {
@@ -632,10 +779,15 @@
 }
 .toolGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
   margin: 48px 0 36px;
   text-align: left;
+}
+@media (max-width: 1023px) {
+  .toolGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .toolCard {
   display: flex;
@@ -645,11 +797,10 @@
   border: 1px solid var(--line);
   border-radius: 24px;
   background: #fff;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-.toolCard:hover {
-  border-color: var(--sky-line);
-  box-shadow: 0 18px 40px -28px rgba(29, 29, 39, 0.35);
+  transition:
+    border-color var(--dur),
+    box-shadow var(--dur),
+    translate 0.35s var(--ease-out);
 }
 .toolTile {
   display: grid;
@@ -677,6 +828,33 @@
   padding: 8px;
   font-size: 14px;
   font-weight: 700;
+}
+/* Phones: two smaller cards per row. */
+@media (max-width: 640px) {
+  .toolGrid {
+    gap: 12px;
+    margin: 36px 0 28px;
+  }
+  .toolCard {
+    padding: 10px;
+    border-radius: 20px;
+  }
+  .toolTile {
+    height: 96px;
+    border-radius: 14px;
+  }
+  .toolName {
+    padding: 12px 4px 0;
+    font-size: 15px;
+  }
+  .toolCat {
+    padding: 2px 4px 4px;
+    font-size: 12px;
+  }
+  .toolOpen {
+    padding: 6px 4px;
+    font-size: 13px;
+  }
 }
 
 /* Writing */
@@ -723,11 +901,23 @@
   border-radius: 50%;
   transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
-.post:hover .postArrow,
+.postArrow svg {
+  transition: translate var(--dur) var(--ease-out);
+}
 .post:focus-visible .postArrow {
   border-color: var(--ink);
   background: var(--ink);
   color: #fff;
+}
+@media (hover: hover) {
+  .post:hover .postArrow {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: #fff;
+  }
+  .post:hover .postArrow svg {
+    translate: 2px -2px;
+  }
 }
 
 /* FAQ */
@@ -817,8 +1007,27 @@
   background: var(--ink);
   color: #fff;
 }
+/* The plus turns into a minus: its upright bar rotates flat. */
+.faqPlus {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: rotate 0.3s var(--ease-out);
+}
 .faqItem[open] .faqPlus {
-  display: none;
+  rotate: 90deg;
+}
+/* The answer slides open and closed where the browser can animate to an
+   "auto" height (interpolate-size, set on :root); elsewhere it toggles. */
+.faqItem::details-content {
+  block-size: 0;
+  overflow-y: clip;
+  transition:
+    block-size 0.35s var(--ease-out),
+    content-visibility 0.35s;
+  transition-behavior: allow-discrete;
+}
+.faqItem[open]::details-content {
+  block-size: auto;
 }
 .faqItem p {
   max-width: 62ch;
@@ -832,6 +1041,30 @@
   from {
     opacity: 0;
     transform: translateY(16px);
+    filter: blur(4px);
+  }
+}
+@keyframes settleBack {
+  from {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+}
+@keyframes settleLine {
+  from {
+    opacity: 0;
+    transform: translate(0, 0) scale(1);
+  }
+}
+@keyframes float {
+  50% {
+    translate: 0 -6px;
+  }
+}
+@keyframes twinkle {
+  50% {
+    rotate: 12deg;
+    scale: 0.9;
   }
 }
 @keyframes portraitIn {

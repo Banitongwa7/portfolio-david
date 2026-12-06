@@ -9,6 +9,7 @@ import Footer from "@/components/footer/Footer";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import ConsentManager from "@/components/site/ConsentManager";
+import RevealScope from "@/components/motion/RevealScope";
 import { SITE_URL } from "@/utils/site";
 
 // Bricolage Grotesque sets the headings, Plus Jakarta Sans everything else.
@@ -65,7 +66,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`}>
+    // data-scroll-behavior lets Next.js turn smooth scrolling off while it
+    // jumps to the top of a new page; in-page anchors still glide.
+    <html lang="en" className={`${display.variable} ${body.variable}`} data-scroll-behavior="smooth">
       <body>
         <a href="#main" className="skip">
           Skip to content
@@ -73,7 +76,9 @@ export default function RootLayout({
         <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} newestOnTop={false} closeOnClick rtl={false} pauseOnFocusLoss draggable pauseOnHover />
         <div id="top">
           <NavBar />
-          <main id="main">{children}</main>
+          <main id="main">
+            <RevealScope>{children}</RevealScope>
+          </main>
           <Footer />
         </div>
         {/* Cookieless, so they need no consent. */}

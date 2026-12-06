@@ -9,8 +9,8 @@ import s from "./home.module.css";
 
 const TEAMS = ["Sofibanque", "Biware", "Synapse HR", "BhetiConnect", "ITC", "Tunisian Customs"];
 
-// The site's one entrance animation runs here, in CSS, from the first paint:
-// the words settle in, then the portrait rises (see home.module.css).
+// The hero enters in CSS from the first paint: the words settle in, then the
+// portrait rises and its two hexagons slide apart (see home.module.css).
 export default function Hero() {
   const firstYear = Number(Experience[Experience.length - 1].date.match(/\d{4}/)?.[0]);
   const stats = [
@@ -35,7 +35,7 @@ export default function Hero() {
               Also a Microsoft Power Platform developer. I build business apps, web products and AI tools from Kinshasa,
               for teams in Africa and Europe.
             </p>
-            <div className={s.ctas}>
+            <div className={`btn-row ${s.ctas}`}>
               <Link className="btn btn-ink" href="/projects">
                 View my work
                 <Arrow />
@@ -88,7 +88,7 @@ export default function Hero() {
         </div>
       </section>
 
-      <div className={s.band}>
+      <div className={s.band} data-reveal>
         <span className={s.bandBack} aria-hidden="true" />
         <div className={s.bandIn}>
           <div className={`wrap ${s.bandRow}`}>

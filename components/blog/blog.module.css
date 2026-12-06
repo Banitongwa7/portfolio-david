@@ -75,10 +75,21 @@
   border: 1px solid var(--line);
   background: #fff;
   color: var(--ink);
-  transition: border-color 0.2s;
+  transition: border-color var(--dur);
 }
-.feat:hover {
+.featArt img {
+  transition: scale 0.7s var(--ease-out);
+}
+.feat:focus-visible {
   border-color: var(--ink);
+}
+@media (hover: hover) and (pointer: fine) {
+  .feat:hover {
+    border-color: var(--ink);
+  }
+  .feat:hover .featArt img {
+    scale: 1.04;
+  }
 }
 .featArt {
   position: relative;
@@ -101,6 +112,7 @@
   padding: clamp(28px, 4vw, 48px);
 }
 .featTitle {
+  overflow-wrap: anywhere;
   font-family: var(--display);
   font-weight: 800;
   font-size: clamp(28px, 3vw, 40px);
@@ -225,7 +237,9 @@
   gap: 12px;
 }
 .rowTitle {
+  overflow-wrap: anywhere;
   font-family: var(--display);
+  transition: color var(--dur);
   font-weight: 700;
   font-size: clamp(20px, 2vw, 24px);
   line-height: 1.25;
@@ -239,11 +253,28 @@
   height: 48px;
   border-radius: 50%;
   border: 1.5px solid var(--ink);
-  transition: background 0.2s, color 0.2s;
+  transition:
+    background-color var(--dur),
+    color var(--dur);
 }
-.row:hover .go {
+.go svg {
+  transition: translate var(--dur) var(--ease-out);
+}
+.row:focus-visible .go {
   background: var(--ink);
   color: #fff;
+}
+@media (hover: hover) {
+  .row:hover .go {
+    background: var(--ink);
+    color: #fff;
+  }
+  .row:hover .go svg {
+    translate: 2px -2px;
+  }
+  .row:hover .rowTitle {
+    color: var(--coral-text);
+  }
 }
 
 .listWrap > .empty {

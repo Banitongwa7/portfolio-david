@@ -40,8 +40,10 @@
   font-size: 14px;
   font-weight: 600;
 }
-.back:hover {
-  color: var(--coral-text);
+@media (hover: hover) {
+  .back:hover {
+    color: var(--coral-text);
+  }
 }
 .tags {
   display: flex;
@@ -53,6 +55,22 @@
   margin-top: 22px;
   font-size: clamp(36px, 4.8vw, 62px);
   line-height: 1.04;
+  /* Long French words and code names break instead of running off a phone. */
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+/* The head enters like every inner page head (styles/site.css). */
+.headIn > * {
+  animation: enter 0.6s var(--ease-out) both;
+}
+.headIn > :nth-child(2) {
+  animation-delay: 0.06s;
+}
+.headIn > :nth-child(3) {
+  animation-delay: 0.12s;
+}
+.headIn > :nth-child(n + 4) {
+  animation-delay: 0.18s;
 }
 .meta {
   display: flex;
@@ -155,32 +173,45 @@
 .main {
   padding: clamp(48px, 6vw, 80px) 24px clamp(56px, 6vw, 80px);
 }
+/* One column below 960px (contents above the text), two from 960px with
+   the contents sticky beside the text. The switch and the sticky position
+   share one breakpoint, so the contents never stick over the text. */
 .cols {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 40px 56px;
+  display: grid;
+  grid-template-columns: minmax(0, 720px);
+  justify-content: center;
+  gap: 32px;
   max-width: 1040px;
   margin-inline: auto;
 }
-.solo {
-  justify-content: center;
-}
-.aside {
-  flex: 1 1 220px;
-  max-width: 280px;
+.aside,
+.col {
   min-width: 0;
 }
-@media (min-width: 900px) {
+@media (min-width: 960px) {
+  .cols {
+    grid-template-columns: 240px minmax(0, 720px);
+    gap: 56px;
+    align-items: start;
+  }
+  .solo {
+    grid-template-columns: minmax(0, 720px);
+  }
+  /* Sticky below the navigation while it shows, and scrollable on short
+     screens so the last entries stay reachable. */
   .aside {
     position: sticky;
     top: 24px;
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    transition: top 0.35s var(--ease-out);
   }
-}
-.col {
-  flex: 999 1 560px;
-  min-width: 0;
-  max-width: 720px;
+  :global(html[data-nav="shown"]) .aside {
+    top: calc(var(--nav-h) + 16px);
+    max-height: calc(100dvh - var(--nav-h) - 40px);
+  }
 }
 
 .toc {
@@ -194,28 +225,52 @@
   font-weight: 700;
 }
 .toc ol {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 4px;
   font-size: 14px;
   line-height: 1.45;
 }
+/* The marker behind the current entry: a white pill with a coral edge that
+   glides between entries (Toc.tsx sets --mark-y and --mark-h). */
+.toc ol::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: var(--mark-h, 0px);
+  translate: 0 var(--mark-y, 0px);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: inset 3px 0 0 var(--coral);
+  transition:
+    translate 0.35s var(--ease-out),
+    height 0.35s var(--ease-out);
+}
+.toc li {
+  position: relative;
+}
 .toc a {
   display: block;
   padding: 8px 12px;
   border-radius: 10px;
   color: var(--body);
-  transition: background 0.2s, color 0.2s;
+  font-weight: 500;
+  transition:
+    background-color var(--dur),
+    color var(--dur);
 }
-.toc a:hover {
-  background: #fff;
-  color: var(--ink);
+@media (hover: hover) {
+  .toc a:hover {
+    background: rgba(255, 255, 255, 0.6);
+    color: var(--ink);
+  }
 }
-.toc a[aria-current="true"] {
-  background: #fff;
+/* The same weight for every entry, so nothing reflows when the marker moves. */
+.toc a[aria-current="location"] {
   color: var(--ink);
-  font-weight: 700;
-  box-shadow: inset 3px 0 0 var(--coral);
 }
 /* Taller rows for fingers */
 @media (pointer: coarse) {
@@ -431,16 +486,14 @@
   color: var(--sun);
 }
 
-/* Tables scroll inside their frame */
-.body :global(.hn-table),
-.body > table {
+/* Tables scroll inside their own frame, never the page. utils/articleHtml.ts
+   puts every table in a .hn-table frame (focusable, for keyboard scrolling). */
+.body :global(.hn-table) {
+  max-width: 100%;
   margin: 0 0 22px;
   overflow-x: auto;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
-}
-.body > table {
-  display: block;
 }
 .body table {
   width: 100%;
@@ -511,10 +564,17 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.2s;
+  transition:
+    border-color var(--dur),
+    scale var(--dur-fast) var(--ease-press);
 }
-.shareBtn:hover {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .shareBtn:hover {
+    border-color: var(--ink);
+  }
+}
+.shareBtn:active {
+  scale: 0.96;
 }
 .shareBtn svg {
   flex: none;
@@ -571,9 +631,11 @@
   font-weight: 600;
   transition: background 0.2s, color 0.2s;
 }
-.about:hover {
-  background: var(--ink);
-  color: #fff;
+@media (hover: hover) {
+  .about:hover {
+    background: var(--ink);
+    color: #fff;
+  }
 }
 
 /* Previous and next articles */
@@ -595,10 +657,15 @@
   border-radius: 24px;
   border: 1px solid var(--line);
   color: var(--ink);
-  transition: border-color 0.2s;
+  transition:
+    border-color var(--dur),
+    translate 0.35s var(--ease-out);
 }
-.pn a:hover {
-  border-color: var(--ink);
+@media (hover: hover) and (pointer: fine) {
+  .pn a:hover {
+    border-color: var(--ink);
+    translate: 0 -3px;
+  }
 }
 .pn .next {
   align-items: flex-end;
@@ -618,4 +685,12 @@
   font-size: 21px;
   line-height: 1.3;
   letter-spacing: -0.02em;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+    filter: blur(4px);
+  }
 }

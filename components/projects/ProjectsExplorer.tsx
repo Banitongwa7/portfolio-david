@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import AllProjects, { PRACTICES, PRACTICE_SLUG, type Practice, type Project } from "@/data/AllProjects";
 import { Arrow } from "@/components/site/shapes";
+import { useFlipFilter } from "@/components/motion/useFlipFilter";
 import s from "./projects.module.css";
 
 type Filter = "all" | Practice;
@@ -86,6 +87,8 @@ export default function ProjectsExplorer() {
   const params = useSearchParams();
   const [practice, setPractice] = useState<Filter>(() => practiceFromSlug(params.get("practice")));
   const [query, setQuery] = useState("");
+  // Cards glide to their new place when the practice changes.
+  const { scope, capture } = useFlipFilter<HTMLElement>(practice);
 
   const needle = query.trim().toLowerCase();
   const matches = (p: Project) =>
@@ -93,26 +96,33 @@ export default function ProjectsExplorer() {
   const list = AllProjects.filter((p) => (practice === "all" || p.practice === practice) && matches(p));
   const count = (f: Filter) => AllProjects.filter((p) => (f === "all" || p.practice === f) && matches(p)).length;
 
+  const pick = (next: Filter) => {
+    if (next === practice) return;
+    capture();
+    setPractice(next);
+  };
+
   const reset = () => {
+    capture();
     setQuery("");
     setPractice("all");
   };
 
   return (
-    <section className={s.panel} aria-labelledby="results-title">
+    <section ref={scope} className={s.panel} aria-labelledby="results-title">
       <div className="wrap">
         <h2 id="results-title" className="sr">
           All projects
         </h2>
         <div className={s.toolbar}>
-          <div className={s.filters} role="group" aria-label="Filter by practice">
+          <div className={`scroll-row ${s.filters}`} role="group" aria-label="Filter by practice">
             {FILTERS.map((f) => (
               <button
                 key={f}
                 type="button"
                 className="chip"
                 aria-pressed={practice === f}
-                onClick={() => setPractice(f)}
+                onClick={() => pick(f)}
               >
                 {f === "all" ? "All" : PRACTICES[f]}
                 <span className="chip-count">{count(f)}</span>
@@ -153,7 +163,7 @@ export default function ProjectsExplorer() {
               const isPrivate = !p.link || p.link === "#";
               const kind = p.linkKind ?? "Product page";
               return (
-                <li key={p.id}>
+                <li key={p.id} data-flip-id={p.id}>
                   <article className={s.card}>
                     <div className={mediaClass(p)} style={{ background: p.imageBg }}>
                       <div className={s.frame}>

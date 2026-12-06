@@ -66,13 +66,20 @@ const slugify = (text: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
+// Heading text for the contents list. Entities are decoded (a heading about
+// <Suspense> arrives as &lt;Suspense&gt;); &amp; goes last so "&amp;lt;"
+// stays the literal text "&lt;".
 const plainText = (html: string) =>
   html
     .replace(/<[^>]*>/g, "")
     .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
     .replace(/&#39;|&apos;/g, "'")
     .replace(/&quot;/g, '"')
+    .replace(/&#(\d+);/g, (_, code: string) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([\da-f]+);/gi, (_, code: string) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&amp;/g, "&")
     .trim();
 
 // Gives every h2 an id (keeping one the feed already set) and returns the
@@ -85,7 +92,9 @@ function withAnchors(html: string) {
     const existing = attrs.match(/\sid="([^"]+)"/);
     let id = existing?.[1] ?? (slugify(text) || "section");
     if (!existing) {
-      while (used.has(id)) id = `${id}-2`;
+      // Repeated headings get -2, -3... after the first.
+      const base = id;
+      for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
     }
     used.add(id);
     toc.push({ id, text });
@@ -157,7 +166,7 @@ export default async function PostArticle({
 
   return (
     <>
-      <ProgressBar />
+      <ProgressBar targetId="article-body" />
       <article>
         <header className={`sky-lines ${s.head}`}>
           <div className={s.headIn}>
@@ -217,7 +226,7 @@ export default async function PostArticle({
               </aside>
             )}
             <div className={s.col}>
-              <div lang={lang} className={s.body} dangerouslySetInnerHTML={{ __html: html }} />
+              <div id="article-body" lang={lang} className={s.body} dangerouslySetInnerHTML={{ __html: html }} />
 
               <footer>
                 <ShareBar url={`${SITE_URL}/blog/${article.slug}`} title={article.title} />

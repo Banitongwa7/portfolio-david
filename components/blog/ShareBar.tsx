@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { HiCheck } from "react-icons/hi2";
 import { FaLinkedin, FaXTwitter } from "react-icons/fa6";
 import { toast } from "react-toastify";
+import IconSwap from "@/components/site/IconSwap";
 import s from "./article.module.css";
 
 function LinkIcon() {
@@ -27,14 +28,23 @@ function LinkIcon() {
 }
 
 export default function ShareBar({ url, title }: { url: string; title: string }) {
-  const [copied, setCopied] = useState(false);
+  // When the link was last copied (0: not shown). A number, so copying again
+  // restarts the 2.5s wait.
+  const [copiedAt, setCopiedAt] = useState(0);
+  const copied = copiedAt > 0;
   const encoded = encodeURIComponent(url);
+
+  // "Link copied" shows for 2.5s; leaving the page cancels the timer.
+  useEffect(() => {
+    if (!copiedAt) return;
+    const timer = window.setTimeout(() => setCopiedAt(0), 2500);
+    return () => window.clearTimeout(timer);
+  }, [copiedAt]);
 
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2500);
+      setCopiedAt(Date.now());
     } catch {
       toast.error("Could not copy the link. Copy it from the address bar instead.");
     }
@@ -45,7 +55,7 @@ export default function ShareBar({ url, title }: { url: string; title: string })
       <p className={s.shareTitle}>Share this article</p>
       <div className={s.shareBtns}>
         <button type="button" className={s.shareBtn} onClick={copy}>
-          {copied ? <HiCheck aria-hidden="true" /> : <LinkIcon />}
+          <IconSwap active={copied} off={<LinkIcon />} on={<HiCheck />} />
           {copied ? "Link copied" : "Copy link"}
         </button>
         <a

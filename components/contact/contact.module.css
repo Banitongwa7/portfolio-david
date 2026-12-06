@@ -46,7 +46,7 @@
   background: #2b2c38;
 }
 .rowText {
-  flex: 1 1 180px;
+  flex: 1 1 150px;
   min-width: 0;
 }
 .label {
@@ -64,10 +64,12 @@ a.value {
   text-decoration: underline;
   text-decoration-color: transparent;
   text-underline-offset: 3px;
-  transition: text-decoration-color 0.2s;
+  transition: text-decoration-color var(--dur);
 }
-a.value:hover {
-  text-decoration-color: currentColor;
+@media (hover: hover) {
+  a.value:hover {
+    text-decoration-color: currentColor;
+  }
 }
 .copy {
   display: inline-flex;
@@ -83,12 +85,21 @@ a.value:hover {
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  transition:
+    background-color var(--dur),
+    color var(--dur),
+    border-color var(--dur),
+    scale var(--dur-fast) var(--ease-press);
 }
-.copy:hover {
-  background: #fff;
-  border-color: #fff;
-  color: var(--ink);
+.copy:active {
+  scale: 0.96;
+}
+@media (hover: hover) {
+  .copy:hover {
+    background: #fff;
+    border-color: #fff;
+    color: var(--ink);
+  }
 }
 .online {
   padding-top: 24px;
@@ -114,12 +125,21 @@ a.value:hover {
   border: 1px solid var(--night-line);
   color: #fff;
   font-size: 18px;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  transition:
+    background-color var(--dur),
+    color var(--dur),
+    border-color var(--dur),
+    scale var(--dur-fast) var(--ease-press);
 }
-.socials a:hover {
-  background: #fff;
-  border-color: #fff;
-  color: var(--ink);
+.socials a:active {
+  scale: 0.92;
+}
+@media (hover: hover) {
+  .socials a:hover {
+    background: #fff;
+    border-color: #fff;
+    color: var(--ink);
+  }
 }
 .hire {
   margin-top: auto;
@@ -157,7 +177,7 @@ a.value:hover {
 }
 .two {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: 22px;
 }
 .field {
@@ -180,7 +200,7 @@ a.value:hover {
   color: var(--ink);
   font: inherit;
   font-size: 16px;
-  transition: border-color 0.2s;
+  transition: border-color var(--dur);
 }
 .field textarea {
   resize: vertical;
@@ -189,9 +209,11 @@ a.value:hover {
 .field textarea::placeholder {
   color: color-mix(in srgb, var(--body) 88%, #fff);
 }
-.field input:hover,
-.field textarea:hover {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .field input:hover,
+  .field textarea:hover {
+    border-color: var(--ink);
+  }
 }
 .field input[aria-invalid="true"],
 .field textarea[aria-invalid="true"] {
@@ -245,6 +267,19 @@ a.value:hover {
   gap: 16px;
   min-height: 420px;
 }
+/* The confirmation settles in where the form was, its icon popping first. */
+.done > * {
+  animation: enter 0.6s var(--ease-out) both;
+}
+.done > :nth-child(2) {
+  animation-delay: 0.1s;
+}
+.done > :nth-child(n + 3) {
+  animation-delay: 0.18s;
+}
+.done > .doneIcon {
+  animation-name: popIn;
+}
 .doneIcon {
   display: grid;
   place-items: center;
@@ -266,4 +301,18 @@ a.value:hover {
 }
 .done :global(.btn) {
   margin-top: 8px;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+    filter: blur(4px);
+  }
+}
+@keyframes popIn {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
 }

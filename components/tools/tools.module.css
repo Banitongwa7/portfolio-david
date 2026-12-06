@@ -94,10 +94,21 @@
   color: var(--ink);
   font-size: 15px;
   font-weight: 600;
-  transition: background 0.2s;
+  transition: background-color var(--dur);
 }
-.feat:hover .featBtn {
+.featBtn svg {
+  transition: translate var(--dur) var(--ease-out);
+}
+.feat:focus-visible .featBtn {
   background: var(--coral);
+}
+@media (hover: hover) {
+  .feat:hover .featBtn {
+    background: var(--coral);
+  }
+  .feat:hover .featBtn svg {
+    translate: 2px -2px;
+  }
 }
 .poll {
   position: relative;
@@ -168,6 +179,13 @@
   grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 24px;
 }
+/* Tablets: three across, so a set of three never leaves one card alone. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
 .grid > li {
   display: flex;
   min-width: 0;
@@ -186,9 +204,23 @@
   border: 1px solid var(--line);
   background: #fff;
   color: var(--ink);
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition:
+    border-color var(--dur),
+    box-shadow var(--dur),
+    translate 0.35s var(--ease-out);
 }
-.card:hover {
+/* Cards lift on hover (only where a pointer hovers) and on keyboard focus. */
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: var(--sky-line);
+    box-shadow: 0 24px 48px -32px rgba(29, 29, 39, 0.35);
+    translate: 0 -4px;
+  }
+  .card:hover .tile {
+    scale: 1.06;
+  }
+}
+.card:focus-visible {
   border-color: var(--sky-line);
   box-shadow: 0 24px 48px -32px rgba(29, 29, 39, 0.35);
 }
@@ -198,6 +230,7 @@
   place-items: center;
   width: 56px;
   height: 56px;
+  transition: scale 0.35s var(--ease-out);
   border-radius: 18px;
 }
 .name {

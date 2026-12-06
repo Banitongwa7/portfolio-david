@@ -1,36 +1,51 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import { gsap, ScrollTrigger, useGSAP } from "@/components/motion/gsap";
 import s from "@/components/blog/article.module.css";
 
-// Reading progress, pinned to the top of the window. It follows the scroll
-// position (a passive listener, at most one update per frame); nothing
-// animates on its own.
-export default function ProgressBar() {
+// Reading progress, pinned to the top of the window. It follows the article
+// text only (element `targetId`): empty until the text reaches the screen,
+// full once its last line is in view, whatever the footer below adds.
+// Images that load late change the text's height, so positions are measured
+// again whenever it resizes.
+export default function ProgressBar({ targetId }: { targetId: string }) {
   const fill = useRef<HTMLSpanElement>(null);
 
-  useEffect(() => {
-    let frame = 0;
+  useGSAP(
+    () => {
+      const article = document.getElementById(targetId);
+      if (!article || !fill.current) return;
 
-    const update = () => {
-      frame = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      if (fill.current) fill.current.style.transform = `scaleX(${ratio})`;
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
+      gsap.fromTo(
+        fill.current,
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          ease: "none",
+          scrollTrigger: {
+            trigger: article,
+            start: "top 80%",
+            end: "bottom bottom",
+            // A light catch-up smooths the bar without lagging behind.
+            scrub: 0.3,
+          },
+        }
+      );
 
-    schedule();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-    };
-  }, []);
+      let frame = 0;
+      const resized = new ResizeObserver(() => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => ScrollTrigger.refresh());
+      });
+      resized.observe(article);
+      return () => {
+        cancelAnimationFrame(frame);
+        resized.disconnect();
+      };
+    },
+    { dependencies: [targetId] }
+  );
 
   return (
     <div className={s.progress} aria-hidden="true">

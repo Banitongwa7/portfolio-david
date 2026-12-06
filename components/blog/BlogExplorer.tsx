@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { LANGS, TOPICS, type Lang, type Topic } from "@/utils/blogMeta";
 import { Arrow, HEX_D, SPARK_D } from "@/components/site/shapes";
+import { useFlipFilter } from "@/components/motion/useFlipFilter";
 import s from "./blog.module.css";
 
 export type BlogListItem = {
@@ -65,6 +66,18 @@ function FeatArt() {
 export default function BlogExplorer({ posts }: { posts: BlogListItem[] }) {
   const [topic, setTopic] = useState<TopicFilter>("all");
   const [lang, setLang] = useState<LangFilter>("all");
+  // Articles glide to their new place when a filter changes.
+  const { scope, capture } = useFlipFilter<HTMLElement>(`${topic}-${lang}`);
+  const pickTopic = (next: TopicFilter) => {
+    if (next === topic) return;
+    capture();
+    setTopic(next);
+  };
+  const pickLang = (next: LangFilter) => {
+    if (next === lang) return;
+    capture();
+    setLang(next);
+  };
 
   const inLang = (p: BlogListItem) => lang === "all" || p.lang === lang;
   const inTopic = (p: BlogListItem) => topic === "all" || p.topic === topic;
@@ -80,6 +93,7 @@ export default function BlogExplorer({ posts }: { posts: BlogListItem[] }) {
   );
 
   const reset = () => {
+    capture();
     setTopic("all");
     setLang("all");
   };
@@ -89,9 +103,9 @@ export default function BlogExplorer({ posts }: { posts: BlogListItem[] }) {
       <section className={s.filters} aria-label="Filters">
         <div className="wrap">
           <div className={s.bar}>
-            <div className={s.chips} role="group" aria-label="Filter by topic">
+            <div className={`scroll-row ${s.chips}`} role="group" aria-label="Filter by topic">
               {topics.map((t) => (
-                <button key={t} type="button" className="chip" aria-pressed={topic === t} onClick={() => setTopic(t)}>
+                <button key={t} type="button" className="chip" aria-pressed={topic === t} onClick={() => pickTopic(t)}>
                   {t === "all" ? "All topics" : TOPICS[t]}
                   <span className="chip-count">
                     {posts.filter((p) => (t === "all" || p.topic === t) && inLang(p)).length}
@@ -101,7 +115,7 @@ export default function BlogExplorer({ posts }: { posts: BlogListItem[] }) {
             </div>
             <div className={`seg ${s.langs}`} role="group" aria-label="Filter by language">
               {LANG_FILTERS.map((l) => (
-                <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}>
+                <button key={l} type="button" aria-pressed={lang === l} onClick={() => pickLang(l)}>
                   {l === "all" ? "All languages" : <span lang={l}>{LANGS[l]}</span>}
                 </button>
               ))}
@@ -113,14 +127,14 @@ export default function BlogExplorer({ posts }: { posts: BlogListItem[] }) {
         </div>
       </section>
 
-      <section className={s.posts} aria-labelledby="articles-title">
+      <section ref={scope} className={s.posts} aria-labelledby="articles-title">
         <h2 id="articles-title" className="sr">
           Articles
         </h2>
 
         {featured && (
           <div className="wrap">
-            <Link className={s.feat} href={`/blog/${featured.slug}`}>
+            <Link className={s.feat} href={`/blog/${featured.slug}`} data-flip-id={`feat-${featured.slug}`}>
               <span className={`${s.featArt} ${featured.coverImage ? s.photo : ""}`} aria-hidden="true">
                 {featured.coverImage ? (
                   <Image
@@ -154,7 +168,7 @@ export default function BlogExplorer({ posts }: { posts: BlogListItem[] }) {
           {list.length > 0 && (
             <ul className={s.list}>
               {list.map((post) => (
-                <li key={post.slug}>
+                <li key={post.slug} data-flip-id={post.slug}>
                   <Link className={s.row} href={`/blog/${post.slug}`}>
                     <time className={s.date} dateTime={post.publishedAt}>
                       {post.date}

@@ -1,22 +1,15 @@
 import Link from "next/link";
 import type { PostType } from "@/types/types";
-import { TOPICS, langOf, topicOf, type Topic } from "@/utils/blogMeta";
+import { TOPICS, TOPIC_BG, langOf, topicOf } from "@/utils/blogMeta";
 import { formatShortDate } from "@/utils/format";
 import { Arrow } from "@/components/site/shapes";
 import s from "./home.module.css";
-
-const TOPIC_TONE: Record<Topic, string> = {
-  tools: s.tileSky,
-  microsoft: s.tilePeach,
-  dev: s.tileSun,
-  ai: s.tileLilac,
-};
 
 export default function Writing({ posts }: { posts: PostType[] }) {
   return (
     <section id="writing" className="sec" aria-labelledby="writing-title">
       <div className="wrap">
-        <div className={s.headRow}>
+        <div className={s.headRow} data-reveal>
           <h2 id="writing-title" className="h2">
             Notes on tools, dev and AI
           </h2>
@@ -28,10 +21,12 @@ export default function Writing({ posts }: { posts: PostType[] }) {
           {posts.map((post) => {
             const topic = topicOf(post);
             return (
-              <li key={post.slug}>
+              <li key={post.slug} data-reveal>
                 <Link className={s.post} href={`/blog/${post.slug}`}>
                   <span className={s.postTopic}>
-                    <span className={`pill ${TOPIC_TONE[topic]}`}>{TOPICS[topic]}</span>
+                    <span className="pill" style={{ background: TOPIC_BG[topic], color: "var(--ink)" }}>
+                      {TOPICS[topic]}
+                    </span>
                   </span>
                   <span className={s.postTitle} lang={langOf(post)}>
                     {post.title}

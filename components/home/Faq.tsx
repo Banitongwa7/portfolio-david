@@ -23,20 +23,21 @@ const FAQS = [
 ];
 
 // Native disclosure widgets: keyboard and screen reader support for free,
-// and every answer stays in the page for search engines.
+// and every answer stays in the page for search engines. Answers slide open
+// in browsers that can animate to an "auto" height (home.module.css).
 export default function Faq() {
   return (
     <section id="faq" className="sec sec-mist" aria-labelledby="faq-title">
       <div className="wrap">
-        <h2 id="faq-title" className={`h2 ${s.faqH}`}>
+        <h2 id="faq-title" className={`h2 ${s.faqH}`} data-reveal>
           Questions clients ask before we start
         </h2>
         <div className={s.faqRow}>
-          <aside className={s.ask} aria-labelledby="ask-title">
+          <aside className={s.ask} aria-labelledby="ask-title" data-reveal>
             <Sparkle size={48} fill="rgba(255, 255, 255, 0.55)" className={s.askSpark} />
             <h3 id="ask-title">Have a project in mind?</h3>
             <p>Tell me what you need. I&apos;ll come back with questions, a scope and an estimate.</p>
-            <div className={s.askActions}>
+            <div className={`btn-row ${s.askActions}`}>
               <a className="btn btn-ink" href={AllLinks.needService} target="_blank" rel="noopener noreferrer">
                 Start a project<span className="sr"> (opens in a new tab)</span>
                 <Arrow />
@@ -48,7 +49,7 @@ export default function Faq() {
           </aside>
           <div className={s.faqList}>
             {FAQS.map((item, i) => (
-              <details key={item.q} className={s.faqItem} open={i === 0}>
+              <details key={item.q} className={s.faqItem} open={i === 0} data-reveal>
                 <summary>
                   {item.q}
                   <span className={s.faqIcon} aria-hidden="true">

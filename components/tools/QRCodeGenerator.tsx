@@ -166,11 +166,13 @@ export default function QRCodeGenerator() {
           <div className="flex flex-col items-center justify-center p-6 bg-gray-200 dark:bg-gray-700/50 rounded-2xl shadow-inner border border-gray-300 dark:border-gray-600">
             
             {/* QR Code Preview */}
-            <div className={`p-5 bg-white rounded-xl shadow-2xl transition-all duration-300`} 
-                 style={{ width: size + 40, height: size + 40 }}>
+            {/* Never wider than the card: on a phone the code scales down. */}
+            <div className={`p-5 bg-white rounded-xl shadow-2xl transition-all duration-300`}
+                 style={{ width: size + 40, maxWidth: "100%", aspectRatio: "1" }}>
               <QRCodeSVG
                 value={text || " "}
                 size={size}
+                style={{ display: "block", width: "100%", height: "auto" }}
                 fgColor={qrFgColor}
                 bgColor={qrBgColor}
                 level="M"

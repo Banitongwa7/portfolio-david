@@ -200,6 +200,8 @@ export default function StickyNotes() {
                   <FaRegSave className="text-green-500 dark:text-green-400 transition-colors duration-300" size={12} />
                 )}
                 <button
+                  type="button"
+                  aria-label="Delete note"
                   onClick={() => deleteNote(note.id)}
                   className="p-1.5 text-gray-500 dark:text-gray-400 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/30 rounded-lg transition-all duration-200"
                 >

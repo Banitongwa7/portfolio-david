@@ -37,3 +37,12 @@ export function formatLongDate(iso: string) {
     timeZone: "UTC",
   });
 }
+
+// A date as YYYY-MM-DD in the visitor's own time zone. toISOString() would
+// convert to UTC first, which turns local midnight into the previous day
+// anywhere east of Greenwich (Kinshasa, Tunis, Paris).
+export function toLocalIsoDate(date: Date) {
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${date.getFullYear()}-${month}-${day}`;
+}

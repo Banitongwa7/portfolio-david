@@ -36,6 +36,20 @@ const OPTIONS: sanitizeHtml.IOptions = {
   },
 };
 
+// Wide tables scroll inside their own frame instead of widening the page.
+// Hashnode wraps most tables in div.hn-table; bare ones get the same frame.
+// The frame is a labelled, focusable region so it can be scrolled from the
+// keyboard. Runs on sanitised HTML, whose attributes are always quoted.
+const TABLE_FRAME = '<div class="hn-table" role="region" tabindex="0" aria-label="Table">';
+
+export function frameTables(html: string): string {
+  return html
+    .replace(/<div class="hn-table">/g, TABLE_FRAME)
+    .replace(/(<div class="hn-table"[^>]*>\s*)?(<table[\s\S]*?<\/table>)/g, (match, frame: string | undefined, table: string) =>
+      frame ? match : `${TABLE_FRAME}${table}</div>`
+    );
+}
+
 export function cleanArticleHtml(html: string): string {
-  return sanitizeHtml(html, OPTIONS);
+  return frameTables(sanitizeHtml(html, OPTIONS));
 }

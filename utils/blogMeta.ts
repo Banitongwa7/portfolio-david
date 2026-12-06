@@ -3,6 +3,14 @@ import type { PostType } from "@/types/types";
 export type Topic = "tools" | "microsoft" | "dev" | "ai";
 export type Lang = "fr" | "en";
 
+// One colour per topic, shared by the blog and the home page's latest articles.
+export const TOPIC_BG: Record<Topic, string> = {
+  tools: "var(--peach-tile)",
+  microsoft: "var(--sky)",
+  dev: "var(--lilac)",
+  ai: "var(--sun)",
+};
+
 export const TOPICS: Record<Topic, string> = {
   tools: "Tools",
   microsoft: "Microsoft",

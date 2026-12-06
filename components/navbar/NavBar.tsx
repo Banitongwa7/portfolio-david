@@ -8,6 +8,7 @@ import { HiXMark } from "react-icons/hi2";
 import AllLinks from "@/data/AllLinks";
 import { SOCIALS } from "@/components/site/socials";
 import { Arrow } from "@/components/site/shapes";
+import { gsap, MOTION, MOTION_OK, useGSAP } from "@/components/motion/gsap";
 
 export const NAV_ITEMS = [
   { href: "/", label: "Home" },
@@ -23,6 +24,11 @@ const isActive = (pathname: string, href: string) =>
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+// Scroll distances, in pixels, for the bar's states.
+const SCROLLED_AT = 24; // turns white and frosted
+const HIDE_AFTER = 240; // may slide away while reading down
+const MIN_DELTA = 8; // ignores tiny scroll jitter
+
 // The Tawk chat bubble sits above everything; it is hidden while the menu is open.
 type TawkApi = { hideWidget?: () => void; showWidget?: () => void };
 const tawk = () => (window as unknown as { Tawk_API?: TawkApi }).Tawk_API;
@@ -37,24 +43,108 @@ function Logo({ onClick }: { onClick?: () => void }) {
   );
 }
 
-// Every page opens on a sky background, so the bar shares it.
+// Every page opens on a sky background, so the bar shares it. The bar sticks
+// to the top of the window: it slides away while the visitor reads down and
+// comes back as soon as they scroll up. Its state is mirrored on <html
+// data-nav> so sticky elements lower in the page (the article contents) can
+// sit below it.
 export default function NavBar() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
+  const header = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const closing = useRef(false);
+
+  // Sticky bar states, from a passive scroll listener (one update per frame).
+  useEffect(() => {
+    const bar = header.current;
+    if (!bar) return;
+    const root = document.documentElement;
+    let lastY = window.scrollY;
+    let hidden = false;
+    let frame = 0;
+
+    const setHidden = (next: boolean) => {
+      if (next === hidden) return;
+      hidden = next;
+      bar.toggleAttribute("data-hidden", next);
+      root.dataset.nav = next ? "hidden" : "shown";
+    };
+
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      bar.toggleAttribute("data-scrolled", y > SCROLLED_AT);
+      if (y <= HIDE_AFTER) {
+        setHidden(false);
+        lastY = y;
+        return;
+      }
+      if (Math.abs(y - lastY) < MIN_DELTA) return;
+      setHidden(y > lastY);
+      lastY = y;
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    root.dataset.nav = "shown";
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+    };
+  }, []);
+
+  // The menu opens with the panel settling in and its links following one by
+  // one. Opacity only, never visibility: the close button takes focus as the
+  // menu opens, and every link stays reachable by Tab while it fades in.
+  useGSAP(
+    () => {
+      if (!menuOpen || !menu.current) return;
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        gsap
+          .timeline({ defaults: { ease: MOTION.ease } })
+          .from(menu.current, { opacity: 0, y: -12, duration: 0.3 })
+          .from(".mmenu-list li", { opacity: 0, y: 16, duration: 0.45, stagger: 0.05 }, "-=0.15")
+          .from(".mmenu-foot > *", { opacity: 0, y: 12, duration: 0.4, stagger: 0.05 }, "-=0.3");
+      });
+    },
+    { dependencies: [menuOpen], scope: menu }
+  );
+
+  const { contextSafe } = useGSAP({ scope: menu });
+
+  // Closing plays a short fade before the menu leaves the page.
+  const closeMenu = contextSafe((returnFocus = true) => {
+    if (closing.current) return;
+    const finish = () => {
+      closing.current = false;
+      setMenuOpen(false);
+      if (returnFocus) menuButton.current?.focus();
+    };
+    if (!menu.current || !window.matchMedia(MOTION_OK).matches) {
+      finish();
+      return;
+    }
+    closing.current = true;
+    gsap.to(menu.current, { opacity: 0, y: -12, duration: MOTION.exit, ease: "power2.in", onComplete: finish });
+  });
 
   useEffect(() => {
     if (!menuOpen) return;
 
-    const dialog = document.getElementById("mobile-menu");
+    const dialog = menu.current;
     dialog?.querySelector<HTMLElement>(".mmenu-close")?.focus();
     document.body.style.overflow = "hidden";
     tawk()?.hideWidget?.();
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setMenuOpen(false);
-        menuButton.current?.focus();
+        closeMenu();
         return;
       }
       // Keep Tab inside the open menu.
@@ -78,21 +168,21 @@ export default function NavBar() {
       document.removeEventListener("keydown", onKeyDown);
       tawk()?.showWidget?.();
     };
+    // closeMenu only reads refs, so the listener never goes stale.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [menuOpen]);
 
-  const closeMenu = () => {
-    setMenuOpen(false);
-    menuButton.current?.focus();
-  };
+  // Links inside the menu navigate at once; the menu fades out on its way.
+  const leaveMenu = () => closeMenu(false);
 
   return (
-    <header className="nav sky-lines">
+    <header ref={header} className="nav sky-lines">
       <div className="wrap nav-in">
         <Logo />
 
         <nav aria-label="Main" className="nav-links">
           {NAV_ITEMS.map(({ href, label }) => (
-            <Link key={href} href={href} aria-current={isActive(pathname, href) ? "page" : undefined}>
+            <Link key={href} href={href} data-label={label} aria-current={isActive(pathname, href) ? "page" : undefined}>
               {label}
             </Link>
           ))}
@@ -122,10 +212,10 @@ export default function NavBar() {
 
       {menuOpen &&
         createPortal(
-          <div className="mmenu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
+          <div ref={menu} className="mmenu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu">
             <div className="mmenu-top">
-              <Logo onClick={() => setMenuOpen(false)} />
-              <button type="button" className="mmenu-close" aria-label="Close menu" onClick={closeMenu}>
+              <Logo onClick={leaveMenu} />
+              <button type="button" className="mmenu-close" aria-label="Close menu" onClick={() => closeMenu()}>
                 <HiXMark size={22} aria-hidden="true" />
               </button>
             </div>
@@ -133,7 +223,7 @@ export default function NavBar() {
               <ul className="mmenu-list">
                 {NAV_ITEMS.map(({ href, label }) => (
                   <li key={href}>
-                    <Link href={href} aria-current={isActive(pathname, href) ? "page" : undefined} onClick={() => setMenuOpen(false)}>
+                    <Link href={href} aria-current={isActive(pathname, href) ? "page" : undefined} onClick={leaveMenu}>
                       {label}
                       <Arrow size={22} />
                     </Link>
@@ -146,7 +236,7 @@ export default function NavBar() {
                 Start a project<span className="sr"> (opens in a new tab)</span>
                 <Arrow />
               </a>
-              <Link className="btn btn-outline" href="/contact" onClick={() => setMenuOpen(false)}>
+              <Link className="btn btn-outline" href="/contact" onClick={leaveMenu}>
                 Send a message
               </Link>
               <ul className="mmenu-social">

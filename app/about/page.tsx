@@ -4,6 +4,7 @@ import AllLinks from "@/data/AllLinks";
 import Experience from "@/data/Experience";
 import Skills from "@/data/Skills";
 import EndCta from "@/components/site/EndCta";
+import TimelineMotion from "@/components/about/TimelineMotion";
 import { Arrow, Hex, Sparkle } from "@/components/site/shapes";
 import { formatRange, formatRole } from "@/utils/format";
 import portrait from "@/public/assets/profile2.jpg";
@@ -149,7 +150,7 @@ export default function About() {
               intelligent business applications. My work spans Next.js, React, React Native, TypeScript, Node.js,
               Python, databases and the Microsoft Power Platform, along with AI, data and cloud technologies.
             </p>
-            <div className={s.actions}>
+            <div className={`btn-row ${s.actions}`}>
               <a className="btn btn-ink" href={AllLinks.needService} target="_blank" rel="noopener noreferrer">
                 Start a project<span className="sr"> (opens in a new tab)</span>
                 <Arrow />
@@ -179,7 +180,7 @@ export default function About() {
       </section>
 
       <div className={s.factsWrap}>
-        <dl className={s.facts}>
+        <dl className={s.facts} data-reveal>
           <div className={s.fact}>
             <dt>Based in</dt>
             <dd>{latest.location}</dd>
@@ -216,7 +217,7 @@ export default function About() {
 
       <section className={s.skills} aria-labelledby="skills-title">
         <div className="wrap">
-          <div className={s.skillsHead}>
+          <div className={s.skillsHead} data-reveal>
             <h2 id="skills-title" className="h2">
               {Skills.length} skills across {grouped.length} areas
             </h2>
@@ -224,7 +225,7 @@ export default function About() {
           </div>
           <div className={s.areas}>
             {grouped.map((group) => (
-              <article key={group.title} className={`${s.area} ${group.tone}`}>
+              <article key={group.title} className={`${s.area} ${group.tone}`} data-reveal>
                 <div className={s.areaTop}>
                   <span className={s.areaIcon}>{group.icon}</span>
                   <span className={s.areaCount}>{plural(group.skills.length, "skill")}</span>
@@ -244,7 +245,7 @@ export default function About() {
 
       <section id="professional-journey" className={`sec-sky ${s.journey}`} aria-labelledby="journey-title">
         <div className={`wrap ${s.journeyIn}`}>
-          <div className={s.journeyCopy}>
+          <div className={s.journeyCopy} data-reveal>
             <h2 id="journey-title" className="h2">
               From {city(first.location)} to {city(latest.location)}:{" "}
               {WORDS[Experience.length] ?? Experience.length} experiences since {firstYear}
@@ -263,11 +264,11 @@ export default function About() {
               ))}
             </ul>
           </div>
-          <ol className={s.timeline} aria-label="Roles, most recent first">
+          <TimelineMotion className={s.timeline} label="Roles, most recent first">
             {Experience.map((exp) => {
               const now = /now/i.test(exp.date);
               return (
-                <li key={exp.id} className={now ? `${s.role} ${s.now}` : s.role}>
+                <li key={exp.id} className={now ? `${s.role} ${s.now}` : s.role} data-reveal>
                   <span className={s.dot} aria-hidden="true" />
                   <p className={s.date}>
                     {formatRange(exp.date)}
@@ -281,7 +282,7 @@ export default function About() {
                 </li>
               );
             })}
-          </ol>
+          </TimelineMotion>
         </div>
       </section>
 

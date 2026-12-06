@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatLongDate, formatRange, formatRole, formatShortDate } from "@/utils/format";
+import { formatLongDate, formatRange, formatRole, formatShortDate, toLocalIsoDate } from "@/utils/format";
 
 describe("formatRange", () => {
   it("turns month/year pairs into short month names", () => {
@@ -26,5 +26,13 @@ describe("dates", () => {
   it("formats in UTC", () => {
     expect(formatShortDate("2025-12-07T23:30:00.000Z")).toBe("7 Dec 2025");
     expect(formatLongDate("2025-12-07T23:30:00.000Z")).toBe("7 December 2025");
+  });
+});
+
+describe("toLocalIsoDate", () => {
+  it("keeps the local calendar day, even at local midnight", () => {
+    expect(toLocalIsoDate(new Date(2026, 11, 6))).toBe("2026-12-06");
+    expect(toLocalIsoDate(new Date(2026, 0, 1, 0, 0, 0))).toBe("2026-01-01");
+    expect(toLocalIsoDate(new Date(2026, 8, 30, 23, 59))).toBe("2026-09-30");
   });
 });

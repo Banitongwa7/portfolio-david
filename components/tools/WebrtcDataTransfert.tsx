@@ -372,8 +372,8 @@ export default function WebrtcDataTransfert() {
                 <div className="bg-white dark:bg-gray-800 px-4 py-2 rounded-xl border border-purple-200 dark:border-purple-800 flex items-center gap-3 shadow-sm w-full md:w-auto">
                   <span className="text-xs font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider">My ID</span>
                   <code className="font-mono text-sm text-gray-700 dark:text-gray-300 truncate max-w-[150px] sm:max-w-xs">{myId || 'Generating...'}</code>
-                  <button onClick={copyToClipboard} className="text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                    {copied ? '✓' : <FaCopy />}
+                  <button type="button" onClick={copyToClipboard} aria-label={copied ? "ID copied" : "Copy my ID"} className="text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                    {copied ? <span aria-hidden="true">✓</span> : <FaCopy aria-hidden="true" />}
                   </button>
                 </div>
               </div>

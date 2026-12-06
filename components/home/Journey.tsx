@@ -8,6 +8,9 @@ import s from "./home.module.css";
 const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const SHOWN = 4;
 
+// Four cards in a row on desktop, two by two on tablets, and a row to swipe
+// through on phones (home.module.css).
+
 export default function Journey() {
   const firstYear = Experience[Experience.length - 1].date.match(/\d{4}/)?.[0];
   const count = WORDS[Experience.length] ?? String(Experience.length);
@@ -15,7 +18,7 @@ export default function Journey() {
   return (
     <section id="journey" className="sec sec-sky" aria-labelledby="journey-title">
       <div className="wrap">
-        <h2 id="journey-title" className={`h2 ${s.center} ${s.narrow}`}>
+        <h2 id="journey-title" className={`h2 ${s.center} ${s.narrow}`} data-reveal>
           From Tunis to Kinshasa: {count} experiences since {firstYear}.
         </h2>
         <ul className={s.jobs}>
@@ -23,7 +26,7 @@ export default function Journey() {
             const current = /now/i.test(exp.date);
             const country = exp.location.split(",").pop()?.trim() ?? exp.location;
             return (
-              <li key={exp.id} className={current ? `${s.job} ${s.jobNow}` : s.job}>
+              <li key={exp.id} className={current ? `${s.job} ${s.jobNow}` : s.job} data-reveal>
                 <div className={s.jobTop}>
                   <Image className={s.flag} src={exp.icon} alt={country} width={38} height={38} />
                   {current && (
@@ -42,7 +45,7 @@ export default function Journey() {
             );
           })}
         </ul>
-        <p className={s.center}>
+        <p className={s.center} data-reveal>
           <Link className={s.textLink} href="/about#professional-journey">
             See the full journey
             <Arrow />

@@ -31,7 +31,7 @@ export default function Contact() {
 
       <section className={s.sec} id="contact" aria-label="Contact options">
         <div className={`wrap ${s.grid}`}>
-          <aside className={s.info} aria-labelledby="info-title">
+          <aside className={s.info} aria-labelledby="info-title" data-reveal>
             <h2 id="info-title">My information</h2>
             <div className={s.row}>
               <span className={s.tile}>
@@ -85,7 +85,7 @@ export default function Contact() {
             </p>
           </aside>
 
-          <div id="message" className={s.card}>
+          <div id="message" className={s.card} data-reveal>
             <ContactForm />
           </div>
         </div>

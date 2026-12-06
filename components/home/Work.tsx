@@ -19,7 +19,7 @@ export default function Work() {
   return (
     <section id="work" className="sec sec-mist" aria-labelledby="work-title">
       <div className="wrap">
-        <div className={s.headRow}>
+        <div className={s.headRow} data-reveal>
           <div>
             <h2 id="work-title" className={s.bigH2}>
               Selected work
@@ -32,7 +32,7 @@ export default function Work() {
         </div>
 
         <div className={s.workRow}>
-          <article className={s.lead}>
+          <article className={s.lead} data-reveal>
             <div className={s.leadMedia} style={{ background: lead.imageBg }}>
               <Image
                 src={lead.image}
@@ -72,7 +72,7 @@ export default function Work() {
 
           <ul className={s.side}>
             {side.map((p) => (
-              <li key={p.id}>
+              <li key={p.id} data-reveal>
                 <Link className={s.sideCard} href={`/projects?practice=${PRACTICE_SLUG[p.practice]}`}>
                   <span className={s.thumb} style={{ background: tileBg(p) }}>
                     <span className={s.thumbIn}>

@@ -5,6 +5,8 @@ import { FaXTwitter } from "react-icons/fa6";
 import { toast } from "react-toastify";
 import Quotes from "@/data/quotes.json";
 import { Hex, Sparkle } from "@/components/site/shapes";
+import IconSwap from "@/components/site/IconSwap";
+import { toLocalIsoDate } from "@/utils/format";
 import s from "./quote.module.css";
 
 // The quote depends on the visitor's local date, which the server can't know,
@@ -73,7 +75,7 @@ export default function QuoteOfTheDay() {
             <path d="M8 3v4" />
             <path d="M16 3v4" />
           </svg>
-          {currentDate ? <time dateTime={currentDate.toISOString().slice(0, 10)}>{formattedDate}</time> : "Today"}
+          {currentDate ? <time dateTime={toLocalIsoDate(currentDate)}>{formattedDate}</time> : "Today"}
         </p>
         <h1 id="page-title" className="h-display">
           Quote of the day
@@ -111,16 +113,20 @@ export default function QuoteOfTheDay() {
           {quote && (
             <>
               <button type="button" className="btn btn-ink" onClick={copy}>
-                <svg {...icon}>
-                  {copied ? (
-                    <path d="M5 12.5l4.5 4.5L19 7.5" />
-                  ) : (
-                    <>
+                <IconSwap
+                  active={copied}
+                  off={
+                    <svg {...icon}>
                       <rect x="9" y="9" width="12" height="12" rx="2" />
                       <path d="M5 15V5a2 2 0 0 1 2-2h10" />
-                    </>
-                  )}
-                </svg>
+                    </svg>
+                  }
+                  on={
+                    <svg {...icon}>
+                      <path d="M5 12.5l4.5 4.5L19 7.5" />
+                    </svg>
+                  }
+                />
                 {copied ? "Quote copied" : "Copy quote"}
               </button>
               <a
