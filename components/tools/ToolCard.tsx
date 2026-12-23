@@ -3,6 +3,7 @@ import { Arrow } from "@/components/site/shapes";
 import { TOOL_CATEGORIES, categoryOf, type ToolCategory } from "@/data/toolCategories";
 import type { ToolType } from "@/types/types";
 import { TILE_BG, ToolIcon } from "./toolArt";
+import ToolTile from "./ToolTile";
 import s from "./tools.module.css";
 
 export type ToolListItem = {
@@ -19,6 +20,9 @@ export type ToolListItem = {
 export const formatToolDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
+// Where a tool sits in the list: its page links back to /tools#this.
+export const toolAnchor = (slug: string) => slug.split("/").pop();
+
 // What a card needs from a tool in data/AllTools.
 export const toToolItem = (tool: ToolType): ToolListItem => ({
   name: tool.name,
@@ -31,12 +35,21 @@ export const toToolItem = (tool: ToolType): ToolListItem => ({
 });
 
 // One tool in a grid: the tools list and the "More tools" row of a tool page.
-export default function ToolCard({ tool, heading: Heading = "h2" }: { tool: ToolListItem; heading?: "h2" | "h3" }) {
+export default function ToolCard({
+  tool,
+  heading: Heading = "h2",
+  related = false,
+}: {
+  tool: ToolListItem;
+  heading?: "h2" | "h3";
+  // Shown next to another tool, on that tool's page.
+  related?: boolean;
+}) {
   return (
     <Link className={s.card} href={tool.href}>
-      <span className={s.tile} style={{ background: TILE_BG[tool.category] }} aria-hidden="true">
+      <ToolTile slug={tool.href} className={s.tile} background={TILE_BG[tool.category]} onlyWhenOpened={related}>
         {tool.icon}
-      </span>
+      </ToolTile>
       <Heading className={s.name}>{tool.name}</Heading>
       <p className={s.text}>{tool.description}</p>
       <span className={s.meta}>

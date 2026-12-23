@@ -9,6 +9,7 @@ import AllLinks from "@/data/AllLinks";
 import { SOCIALS } from "@/components/site/socials";
 import { Arrow } from "@/components/site/shapes";
 import { gsap, MOTION, MOTION_OK, useGSAP } from "@/components/motion/gsap";
+import NavLinks from "./NavLinks";
 
 export const NAV_ITEMS = [
   { href: "/", label: "Home" },
@@ -180,13 +181,7 @@ export default function NavBar() {
       <div className="wrap nav-in">
         <Logo />
 
-        <nav aria-label="Main" className="nav-links">
-          {NAV_ITEMS.map(({ href, label }) => (
-            <Link key={href} href={href} data-label={label} aria-current={isActive(pathname, href) ? "page" : undefined}>
-              {label}
-            </Link>
-          ))}
-        </nav>
+        <NavLinks items={NAV_ITEMS.map((item) => ({ ...item, current: isActive(pathname, item.href) }))} />
 
         <div className="nav-end">
           <a className="btn btn-outline btn-sm nav-cta" href={AllLinks.needService} target="_blank" rel="noopener noreferrer">

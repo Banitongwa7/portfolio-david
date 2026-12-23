@@ -245,9 +245,15 @@
   border-radius: 10px;
   background: #fff;
   box-shadow: inset 3px 0 0 var(--coral);
+  opacity: 0;
   transition:
     translate 0.35s var(--ease-out),
-    height 0.35s var(--ease-out);
+    height 0.35s var(--ease-out),
+    opacity 0.25s;
+}
+/* No marker during the introduction, before the first section. */
+.toc ol:has([aria-current])::before {
+  opacity: 1;
 }
 .toc li {
   position: relative;

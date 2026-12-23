@@ -96,18 +96,12 @@
   font-weight: 600;
   transition: background-color var(--dur);
 }
-.featBtn svg {
-  transition: translate var(--dur) var(--ease-out);
-}
 .feat:focus-visible .featBtn {
   background: var(--coral);
 }
 @media (hover: hover) {
   .feat:hover .featBtn {
     background: var(--coral);
-  }
-  .feat:hover .featBtn svg {
-    translate: 2px -2px;
   }
 }
 .poll {
@@ -192,6 +186,12 @@
 }
 .listGrid {
   margin-top: 24px;
+}
+/* Coming back from a tool's page opens the list at its card, a little below
+   the top so the cards around it show too. */
+.feat,
+.listGrid > li {
+  scroll-margin-top: 22svh;
 }
 .card {
   flex: 1;
@@ -320,6 +320,24 @@
 .introCopy > p:last-child {
   margin-top: 12px;
   line-height: 1.6;
+}
+/* The words settle around the tile, which stays still here: it may be
+   arriving from its card (ToolTile.tsx). */
+.crumbs,
+.introCopy > * {
+  animation: settle 0.35s 0.12s var(--ease-out) backwards;
+}
+.introCopy > :first-child {
+  animation-delay: 0.16s;
+}
+.introCopy > :last-child {
+  animation-delay: 0.2s;
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
 }
 
 /* Tool page: the tool itself, framed on a mist band */

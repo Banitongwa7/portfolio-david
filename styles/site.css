@@ -56,6 +56,7 @@
   --text: var(--font-body), "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --ease-glide: cubic-bezier(0.3, 0.9, 0.3, 1);
   --dur-fast: 0.15s;
   --dur: 0.25s;
   --nav-h: 90px;
@@ -145,6 +146,12 @@ body {
   line-height: 1.05;
   text-wrap: balance;
 }
+/* While a title rises (RevealScope.tsx) each line sits behind a mask. The
+   extra room keeps the tails of g, j and p, and takes no height on the page. */
+.rise-mask {
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
 .lead {
   font-size: 18px;
   line-height: 1.65;
@@ -188,7 +195,6 @@ body {
   flex: none;
   width: 16px;
   height: 16px;
-  transition: translate var(--dur) var(--ease-out);
 }
 /* A small press, released smoothly. */
 .btn:active:not(:disabled) {
@@ -233,9 +239,43 @@ body {
     border-color: var(--ink);
     color: #fff;
   }
-  /* The trailing arrow leans the way it points. */
-  .btn:hover:not(:disabled) > svg:last-child {
-    translate: 2px -2px;
+}
+
+/* The up-right arrow of links and buttons (Arrow in components/site/shapes).
+   On hover, keyboard focus or a tap it flies out the way it points and a new
+   one follows it in. */
+.arr {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  overflow: hidden;
+}
+.arr svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: translate 0.28s var(--ease-glide);
+}
+.arr svg + svg {
+  translate: -110% 110%;
+}
+:is(a, button):focus-visible .arr svg,
+:is(a, button):active:not(:disabled) .arr svg {
+  translate: 110% -110%;
+}
+:is(a, button):focus-visible .arr svg + svg,
+:is(a, button):active:not(:disabled) .arr svg + svg {
+  translate: 0 0;
+  transition-delay: 0.05s;
+}
+@media (hover: hover) {
+  :is(a, button):hover:not(:disabled) .arr svg {
+    translate: 110% -110%;
+  }
+  :is(a, button):hover:not(:disabled) .arr svg + svg {
+    translate: 0 0;
+    transition-delay: 0.05s;
   }
 }
 
@@ -510,6 +550,7 @@ body {
   color: var(--coral);
 }
 .nav-links {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 34px;
@@ -527,9 +568,8 @@ body {
 .nav-links a[aria-current="page"] {
   color: var(--ink);
 }
-/* The current page keeps a coral underline; on hover a thin ink one grows
-   from the left. Both are the same line, so they never stack. Every label
-   reserves the bold width, so the bar never shifts when the page changes. */
+/* Every label reserves the bold width, so the bar never shifts when the page
+   changes. */
 .nav-links a::before {
   content: attr(data-label);
   height: 0;
@@ -544,29 +584,37 @@ body {
 .nav-links a[aria-current="page"] {
   font-weight: 700;
 }
-.nav-links a::after {
-  content: "";
+/* One coral underline for the whole bar: it rests under the current page and
+   glides to the link being pointed at (NavLinks.tsx). Until it is placed, the
+   current link draws the same line itself. */
+.nav-mark,
+.nav-links a[aria-current="page"]::after {
   position: absolute;
   left: 0;
-  right: 0;
   bottom: 6px;
   height: 2px;
   border-radius: 2px;
-  background: var(--ink);
-  scale: 0 1;
-  transform-origin: left;
-  transition: scale 0.3s var(--ease-out), background-color var(--dur);
+  background: var(--coral);
 }
 .nav-links a[aria-current="page"]::after {
-  background: var(--coral);
-  scale: 1 1;
+  content: "";
+  right: 0;
+}
+.nav-links[data-mark] a[aria-current="page"]::after {
+  content: none;
+}
+.nav-mark {
+  width: 1px;
+  opacity: 0;
+  transform-origin: left;
+  pointer-events: none;
+}
+.nav-links[data-mark] .nav-mark {
+  transition: transform 0.32s var(--ease-glide), opacity var(--dur);
 }
 @media (hover: hover) {
   .nav-links a:hover {
     color: var(--ink);
-  }
-  .nav-links a:hover::after {
-    scale: 1 1;
   }
 }
 .nav-end {
@@ -642,12 +690,6 @@ body {
   font-size: 30px;
   font-weight: 700;
   letter-spacing: -0.03em;
-}
-.mmenu-list a svg {
-  transition: translate var(--dur) var(--ease-out);
-}
-.mmenu-list a:active svg {
-  translate: 3px -3px;
 }
 .mmenu-list a[aria-current="page"] {
   color: var(--coral-text);
@@ -1062,6 +1104,29 @@ body {
   }
 }
 
+/* A tool's tile travels between its card and its page (ToolTile.tsx). Cards
+   on the home page have a wide tile and tool pages a square one: both
+   pictures fill the moving frame, which cuts off what spills over. */
+::view-transition-group(.tool-tile) {
+  animation-duration: 0.46s;
+  animation-timing-function: var(--ease-glide);
+}
+::view-transition-old(.tool-tile),
+::view-transition-new(.tool-tile) {
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  border-radius: 18px;
+  object-fit: cover;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 /* Reduced motion: everything lands in its final state at once. Delays go
    too, or delayed entrances would sit invisible for a moment. The toast
    progress bar is left alone: react-toastify closes a toast when that bar's
@@ -1088,6 +1153,7 @@ body {
     opacity: 1 !important;
     visibility: visible !important;
     transform: none !important;
+    clip-path: none !important;
   }
   .nav {
     position: static;

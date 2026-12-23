@@ -5,8 +5,9 @@ import { notFound } from "next/navigation";
 import AllTools from "@/data/AllTools";
 import { categoryOf } from "@/data/toolCategories";
 import ToolView from "@/components/tools/ToolView";
-import ToolCard, { formatToolDate, toToolItem } from "@/components/tools/ToolCard";
+import ToolCard, { formatToolDate, toolAnchor, toToolItem } from "@/components/tools/ToolCard";
 import { TILE_BG, ToolIcon } from "@/components/tools/toolArt";
+import ToolTile from "@/components/tools/ToolTile";
 import s from "@/components/tools/tools.module.css";
 
 export async function generateMetadata({
@@ -70,7 +71,8 @@ export default async function DisplayTool({
       <section className={`sky-lines ${s.head}`} aria-labelledby="tool-title">
         <div className={`wrap ${s.headIn}`}>
           <nav aria-label="Breadcrumb" className={s.crumbs}>
-            <Link href="/tools">
+            {/* Back to this tool's own card, so its tile has a place to land. */}
+            <Link href={`/tools#${toolAnchor(tool.slug)}`}>
               <svg
                 width="16"
                 height="16"
@@ -96,9 +98,9 @@ export default async function DisplayTool({
             </span>
           </nav>
           <div className={s.intro}>
-            <span className={s.bigTile} style={{ background: TILE_BG[category] }} aria-hidden="true">
+            <ToolTile slug={tool.slug} className={s.bigTile} background={TILE_BG[category]}>
               <ToolIcon slug={tool.slug} fallback={tool.icon} size={38} />
-            </span>
+            </ToolTile>
             <div className={s.introCopy}>
               <Title id="tool-title" className={`h-display ${s.title}`}>
                 {tool.name}
@@ -132,7 +134,7 @@ export default async function DisplayTool({
           <ul className={`${s.grid} ${s.moreGrid}`}>
             {others.slice(0, 3).map((t) => (
               <li key={t.id}>
-                <ToolCard tool={toToolItem(t)} heading="h3" />
+                <ToolCard tool={toToolItem(t)} heading="h3" related />
               </li>
             ))}
           </ul>

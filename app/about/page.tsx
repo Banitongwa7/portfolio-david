@@ -180,7 +180,7 @@ export default function About() {
       </section>
 
       <div className={s.factsWrap}>
-        <dl className={s.facts} data-reveal>
+        <dl className={s.facts} data-reveal="card">
           <div className={s.fact}>
             <dt>Based in</dt>
             <dd>{latest.location}</dd>
@@ -217,15 +217,15 @@ export default function About() {
 
       <section className={s.skills} aria-labelledby="skills-title">
         <div className="wrap">
-          <div className={s.skillsHead} data-reveal>
-            <h2 id="skills-title" className="h2">
+          <div className={s.skillsHead}>
+            <h2 id="skills-title" className="h2" data-reveal="title">
               {Skills.length} skills across {grouped.length} areas
             </h2>
             <p>One toolkit for products, one for business processes, and the data and cloud work underneath both.</p>
           </div>
           <div className={s.areas}>
             {grouped.map((group) => (
-              <article key={group.title} className={`${s.area} ${group.tone}`} data-reveal>
+              <article key={group.title} className={`${s.area} ${group.tone}`} data-reveal="card">
                 <div className={s.areaTop}>
                   <span className={s.areaIcon}>{group.icon}</span>
                   <span className={s.areaCount}>{plural(group.skills.length, "skill")}</span>
@@ -245,8 +245,8 @@ export default function About() {
 
       <section id="professional-journey" className={`sec-sky ${s.journey}`} aria-labelledby="journey-title">
         <div className={`wrap ${s.journeyIn}`}>
-          <div className={s.journeyCopy} data-reveal>
-            <h2 id="journey-title" className="h2">
+          <div className={s.journeyCopy}>
+            <h2 id="journey-title" className="h2" data-reveal="title">
               From {city(first.location)} to {city(latest.location)}:{" "}
               {WORDS[Experience.length] ?? Experience.length} experiences since {firstYear}
             </h2>
@@ -268,7 +268,7 @@ export default function About() {
             {Experience.map((exp) => {
               const now = /now/i.test(exp.date);
               return (
-                <li key={exp.id} className={now ? `${s.role} ${s.now}` : s.role} data-reveal>
+                <li key={exp.id} className={now ? `${s.role} ${s.now}` : s.role} data-reveal="card">
                   <span className={s.dot} aria-hidden="true" />
                   <p className={s.date}>
                     {formatRange(exp.date)}

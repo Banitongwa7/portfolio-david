@@ -48,11 +48,11 @@ export default function About() {
   return (
     <section id="about" className={s.aboutSec} aria-labelledby="about-title">
       <div className="wrap">
-        <h2 id="about-title" className={`${s.bigH2} ${s.center}`} data-reveal>
+        <h2 id="about-title" className={`${s.bigH2} ${s.center}`} data-reveal="title">
           About me
         </h2>
         <div className={s.aboutRow}>
-          <div className={s.aboutFacts} data-reveal>
+          <div className={s.aboutFacts}>
             <div>
               <h3>Biography</h3>
               <p>I turn manual business processes into apps that run themselves, and build the web products around them.</p>
@@ -73,18 +73,18 @@ export default function About() {
             </dl>
           </div>
 
-          <div className={s.aboutPhoto} data-reveal>
+          <div className={s.aboutPhoto}>
             <span className={s.shapeCoral} aria-hidden="true" />
             <span className={s.shapePeach} aria-hidden="true" />
             <span className={s.shapeSky} aria-hidden="true" />
-            <div className={s.aboutImg}>
+            <div className={s.aboutImg} data-reveal="image">
               <Image src={Photo} alt="David Banitongwa smiling" fill placeholder="blur" sizes="(max-width: 520px) 70vw, 300px" />
             </div>
           </div>
 
           <ul className={s.practices}>
             {PRACTICES.map((p) => (
-              <li key={p.title} data-reveal>
+              <li key={p.title}>
                 <span className={`${s.tile} ${p.tile}`} aria-hidden="true">
                   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                     {p.icon}
@@ -98,7 +98,7 @@ export default function About() {
             ))}
           </ul>
         </div>
-        <p className={s.toolkit} data-reveal>
+        <p className={s.toolkit}>
           My toolkit has two sides: Next.js, React, Node.js and Python for products; Power Apps, Power Automate, Dataverse
           and Power BI for business processes.
         </p>

@@ -29,11 +29,11 @@ export default function Faq() {
   return (
     <section id="faq" className="sec sec-mist" aria-labelledby="faq-title">
       <div className="wrap">
-        <h2 id="faq-title" className={`h2 ${s.faqH}`} data-reveal>
+        <h2 id="faq-title" className={`h2 ${s.faqH}`} data-reveal="title">
           Questions clients ask before we start
         </h2>
         <div className={s.faqRow}>
-          <aside className={s.ask} aria-labelledby="ask-title" data-reveal>
+          <aside className={s.ask} aria-labelledby="ask-title" data-reveal="card">
             <Sparkle size={48} fill="rgba(255, 255, 255, 0.55)" className={s.askSpark} />
             <h3 id="ask-title">Have a project in mind?</h3>
             <p>Tell me what you need. I&apos;ll come back with questions, a scope and an estimate.</p>
@@ -49,7 +49,7 @@ export default function Faq() {
           </aside>
           <div className={s.faqList}>
             {FAQS.map((item, i) => (
-              <details key={item.q} className={s.faqItem} open={i === 0} data-reveal>
+              <details key={item.q} className={s.faqItem} open={i === 0}>
                 <summary>
                   {item.q}
                   <span className={s.faqIcon} aria-hidden="true">

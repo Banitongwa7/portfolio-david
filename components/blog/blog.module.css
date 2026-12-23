@@ -257,9 +257,6 @@
     background-color var(--dur),
     color var(--dur);
 }
-.go svg {
-  transition: translate var(--dur) var(--ease-out);
-}
 .row:focus-visible .go {
   background: var(--ink);
   color: #fff;
@@ -268,9 +265,6 @@
   .row:hover .go {
     background: var(--ink);
     color: #fff;
-  }
-  .row:hover .go svg {
-    translate: 2px -2px;
   }
   .row:hover .rowTitle {
     color: var(--coral-text);

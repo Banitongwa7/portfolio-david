@@ -37,15 +37,9 @@
   font-weight: 700;
   transition: color var(--dur);
 }
-.textLink svg {
-  transition: translate var(--dur) var(--ease-out);
-}
 @media (hover: hover) {
   .textLink:hover {
     color: var(--coral-text);
-  }
-  .textLink:hover svg {
-    translate: 2px -2px;
   }
 }
 .tileSky {
@@ -165,6 +159,7 @@
 }
 
 .portrait {
+  --depth: 1px;
   position: relative;
   flex: 0 1 470px;
   min-width: 280px;
@@ -186,15 +181,32 @@
   width: 100%;
   height: 100%;
 }
+/* Depth: each layer shifts by its own --k pixels as --px and --py go from -1
+   to 1 (HeroPortrait.tsx). Without JavaScript they stay at 0. */
+.hexBack,
+.hexLine,
+.photo,
+.spark1,
+.spark2,
+.dot1,
+.dot2 {
+  translate: calc(var(--px, 0) * var(--k) * var(--depth)) calc(var(--py, 0) * var(--k) * var(--depth));
+}
 .hexBack {
+  --k: -16;
   transform: translate(-7%, 6%);
   animation: settleBack 1s 0.35s var(--ease-out) both;
 }
 .hexLine {
+  --k: 22;
+  overflow: visible;
   transform: translate(7%, -4%) scale(1.03);
-  animation: settleLine 1s 0.45s var(--ease-out) both;
+}
+.hexLine path {
+  animation: drawLine 1.5s 0.4s cubic-bezier(0.65, 0, 0.15, 1) backwards;
 }
 .photo {
+  --k: 5;
   position: absolute;
   inset: 0;
 }
@@ -208,48 +220,49 @@
 .dot2 {
   position: absolute;
 }
+/* The small shapes turn into place one after the other, last of all. */
+.spark1,
+.spark2,
+.dot1,
+.dot2 {
+  animation: turnIn 0.6s 0.9s var(--ease-out) backwards;
+}
 .spark1 {
+  --k: 38;
   left: 0;
   top: 8%;
 }
 .spark2 {
+  --k: -30;
   right: 2%;
   bottom: 12%;
-}
-/* The small shapes around the portrait drift slowly, each on its own beat. */
-.spark1,
-.spark2 {
-  animation:
-    float 7s 1s ease-in-out infinite,
-    twinkle 9s 1s ease-in-out infinite;
-}
-.spark2 {
-  animation-duration: 8s, 11s;
-  animation-delay: 1.6s, 1.6s;
-}
-.dot1,
-.dot2 {
-  animation: float 6s 1.3s ease-in-out infinite;
-}
-.dot2 {
-  animation-duration: 7.5s;
-  animation-delay: 2s;
+  animation-delay: 1.17s;
 }
 .dot1 {
+  --k: 46;
   right: 3%;
   top: 4%;
   width: 13px;
   height: 13px;
   border-radius: 50%;
   background: var(--indigo);
+  animation-delay: 0.99s;
 }
 .dot2 {
+  --k: -40;
   left: 1%;
   bottom: 34%;
   width: 10px;
   height: 10px;
   border-radius: 50%;
   background: #f2a33a;
+  animation-delay: 1.08s;
+}
+/* Phones: a smaller portrait, so smaller shifts. */
+@media (max-width: 520px) {
+  .portrait {
+    --depth: 0.75px;
+  }
 }
 
 /* The hero's entrance: the words settle in, then the portrait rises. */
@@ -294,39 +307,48 @@
 .bandIn {
   position: relative;
   margin: 0 -5%;
-  padding: 26px 5%;
+  padding: 24px 0;
   background: var(--ink);
   transform: rotate(-2deg);
 }
+/* Five identical groups (TeamsRibbon.tsx). At rest the row sits one group to
+   the left, so the second one starts in line with the page's content and the
+   first fills the space before it. The resting place and the row GSAP slides
+   are two elements, because GSAP takes over an element's own translate. */
+.bandRest {
+  width: max-content;
+  margin-left: calc(5vw + max(24px, 50vw - 600px));
+  translate: -20% 0;
+}
 .bandRow {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px 40px;
 }
-.bandRow p {
-  font-size: 13px;
+.bandGroup {
+  --space: clamp(24px, 2.8vw, 40px);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space);
+  padding-right: var(--space);
+  white-space: nowrap;
+}
+.bandGroup p {
+  font-size: 14px;
   color: var(--night-muted);
 }
-.bandRow ul {
-  flex: 1 1 480px;
+.bandGroup ul {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 10px 28px;
+  gap: var(--space);
   font-family: var(--display);
   font-weight: 700;
-  font-size: clamp(19px, 2vw, 23px);
+  font-size: clamp(20px, 2.2vw, 27px);
   letter-spacing: -0.02em;
   color: #fff;
 }
-/* Phones: names flow from the left instead of being pushed to both edges. */
-@media (max-width: 640px) {
-  .bandRow ul {
-    justify-content: flex-start;
-    gap: 6px 22px;
-    font-size: 18px;
-  }
+.bandGroup li {
+  display: flex;
+  align-items: center;
+  gap: var(--space);
 }
 
 /* About */
@@ -610,40 +632,26 @@
   }
 }
 
-/* Journey */
+/* Journey: the cards and the line that travels between them, drawn by
+   JourneyRoute.tsx. The line runs over the cards and under the flags. */
+.route {
+  position: relative;
+  /* Room above the cards for the line's arcs. */
+  margin: 92px 0 24px;
+}
+.routeLine {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
 .jobs {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
-  margin: 48px 0 24px;
-}
-@media (max-width: 1023px) {
-  .jobs {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-/* Phones: one row to swipe through; the next card peeks in at the edge. */
-@media (max-width: 640px) {
-  .jobs {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: 78%;
-    gap: 12px;
-    margin: 36px -24px 16px;
-    padding: 4px 24px 12px;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scroll-padding-inline: 24px;
-    scrollbar-width: none;
-  }
-  .jobs::-webkit-scrollbar {
-    display: none;
-  }
-  .job {
-    min-height: 184px;
-    scroll-snap-align: start;
-  }
 }
 .job {
   display: flex;
@@ -653,10 +661,23 @@
   padding: 24px;
   border-radius: 24px;
   background: #fff;
+  transition: background-color 0.45s, color 0.45s;
 }
 .jobNow {
   background: var(--ink);
   color: #fff;
+}
+/* The current role turns dark when the line lands on it. */
+.route[data-travelling] .jobNow {
+  background: #fff;
+  color: var(--ink);
+}
+.route[data-travelling] .nowPill {
+  background: var(--chip);
+}
+.route[data-travelling] .jobNow .jobCo,
+.route[data-travelling] .jobNow .jobDate {
+  color: var(--body);
 }
 .jobTop {
   display: flex;
@@ -665,10 +686,16 @@
   margin-bottom: 18px;
 }
 .flag {
+  position: relative;
+  z-index: 2;
   width: 38px;
   height: 38px;
   border-radius: 50%;
   object-fit: cover;
+  transition: scale 0.35s var(--ease-out);
+}
+.flag[data-near] {
+  scale: 1.18;
 }
 .nowPill {
   display: inline-flex;
@@ -680,6 +707,7 @@
   color: var(--ink);
   font-size: 12px;
   font-weight: 700;
+  transition: background-color 0.45s;
 }
 .nowPill .live {
   width: 7px;
@@ -689,6 +717,7 @@
 .jobDate {
   font-size: 14px;
   color: var(--body);
+  transition: color 0.45s;
 }
 .jobNow .jobCo,
 .jobNow .jobDate {
@@ -702,6 +731,69 @@
 }
 .jobDate {
   margin-top: auto;
+}
+/* Tablets: the roles stack like a timeline, flags in one column, and the
+   line climbs straight from the first to the current one. */
+@media (min-width: 641px) and (max-width: 1023px) {
+  .route {
+    max-width: 640px;
+    margin: 40px auto 24px;
+  }
+  .jobs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .job {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    column-gap: 20px;
+    min-height: 0;
+    padding: 20px 24px;
+  }
+  .jobTop {
+    display: contents;
+  }
+  .flag {
+    grid-area: 1 / 1 / span 3;
+    align-self: center;
+  }
+  .nowPill {
+    grid-area: 1 / 3 / span 3;
+    align-self: center;
+  }
+  .jobCo,
+  .jobRole,
+  .jobDate {
+    grid-column: 2;
+  }
+}
+/* Phones: one row to swipe through; the next card peeks in at the edge and
+   the line follows the swipe. */
+@media (max-width: 640px) {
+  .route {
+    margin: 0 -24px 16px;
+    padding: 56px 0 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 24px;
+    scrollbar-width: none;
+  }
+  .route::-webkit-scrollbar {
+    display: none;
+  }
+  .jobs {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100vw - 48px) * 0.78);
+    gap: 12px;
+    width: max-content;
+    padding-inline: 24px;
+  }
+  .job {
+    min-height: 184px;
+    scroll-snap-align: start;
+  }
 }
 
 /* Process */
@@ -901,9 +993,6 @@
   border-radius: 50%;
   transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
-.postArrow svg {
-  transition: translate var(--dur) var(--ease-out);
-}
 .post:focus-visible .postArrow {
   border-color: var(--ink);
   background: var(--ink);
@@ -914,9 +1003,6 @@
     border-color: var(--ink);
     background: var(--ink);
     color: #fff;
-  }
-  .post:hover .postArrow svg {
-    translate: 2px -2px;
   }
 }
 
@@ -1050,21 +1136,22 @@
     transform: translate(0, 0);
   }
 }
-@keyframes settleLine {
+/* The dash only exists while the outline is being drawn. */
+@keyframes drawLine {
+  from {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes turnIn {
   from {
     opacity: 0;
-    transform: translate(0, 0) scale(1);
-  }
-}
-@keyframes float {
-  50% {
-    translate: 0 -6px;
-  }
-}
-@keyframes twinkle {
-  50% {
-    rotate: 12deg;
-    scale: 0.9;
+    scale: 0.2;
+    rotate: -60deg;
   }
 }
 @keyframes portraitIn {

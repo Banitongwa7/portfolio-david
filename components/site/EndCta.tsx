@@ -17,7 +17,7 @@ export default function EndCta({
 }) {
   return (
     <section className="end" aria-labelledby="end-title">
-      <div className="end-card" data-reveal>
+      <div className="end-card" data-reveal="card">
         <svg className="end-thin" width="320" height="320" viewBox="0 0 100 100" aria-hidden="true" focusable="false" style={{ right: -70, top: -90 }}>
           <path d={HEX_D} fill="none" stroke="var(--peach)" strokeWidth="1.4" />
         </svg>

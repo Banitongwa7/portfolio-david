@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Google Form banner (1600 x 400)</title>
+<!-- Source of banner.png, the header image of the quote request form.
+     Colours, shapes and type come from styles/site.css and components/site/shapes.tsx. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=block">
+<style>
+  :root {
+    --sky: #e3f0fa;
+    --ink: #1d1d27;
+    --coral: #f27a5e;
+    --coral-soft: #f7a28e;
+    --peach-band: #f6b49f;
+    --azure: #2b95e9;
+    --indigo: #5b5fd9;
+    --pink: #c88be6;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    position: relative;
+    width: 1600px;
+    height: 400px;
+    overflow: hidden;
+    background: var(--sky);
+    color: var(--ink);
+    font-family: "Bricolage Grotesque", sans-serif;
+  }
+  .logo {
+    position: absolute;
+    left: 84px;
+    top: 40px;
+    font-weight: 700;
+    font-size: 48px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .logo span { color: var(--coral); }
+  .title {
+    position: absolute;
+    left: 78px;
+    top: 112px;
+    font-weight: 800;
+    font-size: 128px;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+  }
+
+  .portrait {
+    position: absolute;
+    left: 1150px;
+    top: 22px;
+    width: 336px;
+    height: 384px;
+  }
+  .portrait > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .back { transform: translate(-7%, 6%); }
+  .line { transform: translate(7%, -2%) scale(1.03); }
+  .photo { clip-path: url(#hex); }
+  .photo img {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 430px;
+    transform: translate(-51%, -206px);
+  }
+
+  .spark, .dot { position: absolute; }
+  .dot { border-radius: 50%; }
+
+  .band-back, .band { position: absolute; left: -40px; right: -40px; }
+  .band-back { top: 300px; height: 140px; background: var(--peach-band); transform: rotate(-0.8deg); }
+  .band { top: 304px; height: 140px; background: var(--ink); transform: rotate(-2deg); }
+  .band ul {
+    display: flex;
+    justify-content: space-between;
+    padding: 27px 124px 0;
+    list-style: none;
+    color: #fff;
+    font-weight: 700;
+    font-size: 32px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+</style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <clipPath id="hex" clipPathUnits="objectBoundingBox">
+        <path d="M.45 .025 Q.5 0 .55 .025 L.95 .225 Q1 .25 1 .3 L1 .7 Q1 .75 .95 .775 L.55 .975 Q.5 1 .45 .975 L.05 .775 Q0 .75 0 .7 L0 .3 Q0 .25 .05 .225 Z"/>
+      </clipPath>
+      <path id="hexd" d="M45 2.5Q50 0 55 2.5L95 22.5Q100 25 100 30L100 70Q100 75 95 77.5L55 97.5Q50 100 45 97.5L5 77.5Q0 75 0 70L0 30Q0 25 5 22.5Z"/>
+      <path id="spark" d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/>
+    </defs>
+  </svg>
+
+  <p class="logo">David<span>.</span></p>
+  <p class="title">Un projet en tête&nbsp;?</p>
+
+  <div class="portrait">
+    <svg class="back" viewBox="0 0 100 100" preserveAspectRatio="none"><use href="#hexd" fill="var(--coral)"/></svg>
+    <svg class="line" viewBox="0 0 100 100" preserveAspectRatio="none" style="overflow:visible"><path d="M45 2.5Q50 0 55 2.5L95 22.5Q100 25 100 30L100 70Q100 75 95 77.5L55 97.5Q50 100 45 97.5L5 77.5Q0 75 0 70L0 30Q0 25 5 22.5Z" fill="none" stroke="var(--coral-soft)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
+    <div class="photo"><img src="../../public/assets/david.jpg" alt=""></div>
+  </div>
+
+  <svg class="spark" viewBox="0 0 24 24" style="left:1062px;top:44px;width:58px"><use href="#spark" fill="var(--azure)"/></svg>
+  <span class="dot" style="left:1524px;top:62px;width:18px;height:18px;background:var(--indigo)"></span>
+  <svg class="spark" viewBox="0 0 24 24" style="left:1534px;top:214px;width:36px"><use href="#spark" fill="var(--pink)"/></svg>
+
+  <div class="band-back"></div>
+  <div class="band">
+    <ul>
+      <li>Applications métier</li>
+      <li>Produits web</li>
+      <li>Outils IA</li>
+      <li>Power Platform</li>
+    </ul>
+  </div>
+</body>
+</html>

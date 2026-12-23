@@ -47,18 +47,27 @@ export function Sparkle({ size = 32, fill = "var(--azure)", className, style }: 
   );
 }
 
+// Two arrows in a small window: when the link or button around them is
+// hovered or focused, the first flies out and the second takes its place
+// (site.css, .arr).
 export function Arrow({ size = 16 }: { size?: number }) {
   return (
+    <span className="arr" style={{ width: size, height: size }} aria-hidden="true">
+      <ArrowShape />
+      <ArrowShape />
+    </span>
+  );
+}
+
+function ArrowShape() {
+  return (
     <svg
-      width={size}
-      height={size}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
       strokeWidth="2.2"
       strokeLinecap="round"
       strokeLinejoin="round"
-      aria-hidden="true"
       focusable="false"
     >
       <path d="M7 17L17 7" />

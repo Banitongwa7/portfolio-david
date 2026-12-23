@@ -5,12 +5,16 @@ import AllTools from "@/data/AllTools";
 import Experience from "@/data/Experience";
 import { Arrow, HEX_CLIP, HEX_D, Sparkle } from "@/components/site/shapes";
 import Portrait from "../../public/assets/david.jpg";
+import HeroPortrait from "./HeroPortrait";
+import TeamsRibbon from "./TeamsRibbon";
 import s from "./home.module.css";
 
 const TEAMS = ["Sofibanque", "Biware", "Synapse HR", "BhetiConnect", "ITC", "Tunisian Customs"];
 
-// The hero enters in CSS from the first paint: the words settle in, then the
-// portrait rises and its two hexagons slide apart (see home.module.css).
+// The hero enters in CSS from the first paint: the words settle in, the
+// portrait rises, its coral hexagon slides out, its outline draws itself and
+// the small shapes appear (home.module.css). After that the portrait follows
+// the visitor (HeroPortrait).
 export default function Hero() {
   const firstYear = Number(Experience[Experience.length - 1].date.match(/\d{4}/)?.[0]);
   const stats = [
@@ -54,7 +58,7 @@ export default function Hero() {
             </dl>
           </div>
 
-          <figure className={s.portrait}>
+          <HeroPortrait className={s.portrait}>
             <svg width="0" height="0" aria-hidden="true" className={s.defs}>
               <defs>
                 <clipPath id="hero-hex" clipPathUnits="objectBoundingBox">
@@ -67,7 +71,7 @@ export default function Hero() {
                 <path d={HEX_D} fill="var(--coral)" />
               </svg>
               <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" className={s.hexLine}>
-                <path d={HEX_D} fill="none" stroke="var(--coral-soft)" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
+                <path d={HEX_D} pathLength={1} fill="none" stroke="var(--coral-soft)" strokeWidth="0.45" />
               </svg>
               <div className={s.photo} style={{ clipPath: "url(#hero-hex)" }}>
                 <Image
@@ -84,23 +88,11 @@ export default function Hero() {
             <span className={s.dot1} aria-hidden="true" />
             <span className={s.dot2} aria-hidden="true" />
             <Sparkle size={28} fill="var(--pink)" className={s.spark2} />
-          </figure>
+          </HeroPortrait>
         </div>
       </section>
 
-      <div className={s.band} data-reveal>
-        <span className={s.bandBack} aria-hidden="true" />
-        <div className={s.bandIn}>
-          <div className={`wrap ${s.bandRow}`}>
-            <p>Teams I&apos;ve built with</p>
-            <ul>
-              {TEAMS.map((team) => (
-                <li key={team}>{team}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
+      <TeamsRibbon label="Teams I've built with" teams={TEAMS} />
     </>
   );
 }

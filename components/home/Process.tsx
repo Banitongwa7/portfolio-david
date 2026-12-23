@@ -22,12 +22,12 @@ export default function Process() {
   return (
     <section className="sec" aria-labelledby="process-title">
       <div className="wrap">
-        <h2 id="process-title" className={`h2 ${s.center} ${s.narrow}`} data-reveal>
+        <h2 id="process-title" className={`h2 ${s.center} ${s.narrow}`} data-reveal="title">
           Three steps from idea to a shipped app
         </h2>
         <ol className={s.steps}>
           {STEPS.map((step, i) => (
-            <li key={step.title} data-reveal>
+            <li key={step.title} data-reveal="card">
               <span className={`${s.stepNum} ${step.tone}`} aria-hidden="true">
                 {i + 1}
               </span>

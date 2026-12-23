@@ -19,9 +19,9 @@ export default function Work() {
   return (
     <section id="work" className="sec sec-mist" aria-labelledby="work-title">
       <div className="wrap">
-        <div className={s.headRow} data-reveal>
+        <div className={s.headRow}>
           <div>
-            <h2 id="work-title" className={s.bigH2}>
+            <h2 id="work-title" className={s.bigH2} data-reveal="title">
               Selected work
             </h2>
             <p className={s.headText}>{AllProjects.length} projects across three practices.</p>
@@ -32,8 +32,8 @@ export default function Work() {
         </div>
 
         <div className={s.workRow}>
-          <article className={s.lead} data-reveal>
-            <div className={s.leadMedia} style={{ background: lead.imageBg }}>
+          <article className={s.lead}>
+            <div className={s.leadMedia} style={{ background: lead.imageBg }} data-reveal="image">
               <Image
                 src={lead.image}
                 alt={`${lead.name} preview`}
@@ -72,7 +72,7 @@ export default function Work() {
 
           <ul className={s.side}>
             {side.map((p) => (
-              <li key={p.id} data-reveal>
+              <li key={p.id} data-reveal="card">
                 <Link className={s.sideCard} href={`/projects?practice=${PRACTICE_SLUG[p.practice]}`}>
                   <span className={s.thumb} style={{ background: tileBg(p) }}>
                     <span className={s.thumbIn}>

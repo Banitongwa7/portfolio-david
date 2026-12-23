@@ -4,8 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import { Arrow, Hex } from "@/components/site/shapes";
 import { TOOL_CATEGORIES, type ToolCategory } from "@/data/toolCategories";
-import ToolCard, { type ToolListItem } from "./ToolCard";
+import ToolCard, { toolAnchor, type ToolListItem } from "./ToolCard";
 import { TILE_BG } from "./toolArt";
+import ToolTile from "./ToolTile";
 import { useFlipFilter } from "@/components/motion/useFlipFilter";
 import s from "./tools.module.css";
 
@@ -53,13 +54,13 @@ export default function ToolsExplorer({ tools }: { tools: ToolListItem[] }) {
         </div>
 
         {showFeatured && (
-          <Link className={s.feat} href={featured.href} data-flip-id="featured">
+          <Link id={toolAnchor(featured.href)} className={s.feat} href={featured.href} data-flip-id="featured">
             <Hex size={260} stroke="var(--night-line)" className={s.featHex} />
             <div className={s.featCopy}>
               <div className={s.featTop}>
-                <span className={s.tile} style={{ background: TILE_BG[featured.category] }} aria-hidden="true">
+                <ToolTile slug={featured.href} className={s.tile} background={TILE_BG[featured.category]}>
                   {featured.icon}
-                </span>
+                </ToolTile>
                 <span className={s.new}>New</span>
                 <span className={s.featMeta}>
                   {TOOL_CATEGORIES[featured.category]}, <time dateTime={featured.iso}>{featured.date}</time>
@@ -100,7 +101,7 @@ export default function ToolsExplorer({ tools }: { tools: ToolListItem[] }) {
         {rest.length > 0 && (
           <ul className={`${s.grid} ${s.listGrid}`}>
             {rest.map((tool) => (
-              <li key={tool.href} data-flip-id={tool.href}>
+              <li key={tool.href} id={toolAnchor(tool.href)} data-flip-id={tool.href}>
                 <ToolCard tool={tool} />
               </li>
             ))}

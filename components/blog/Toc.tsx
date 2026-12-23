@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Lang } from "@/utils/blogMeta";
 import s from "./article.module.css";
 
@@ -8,10 +8,11 @@ export type TocItem = { id: string; text: string };
 
 // "On this page": the article's h2s, with the section being read marked.
 // A heading becomes current once it scrolls past the top third of the window;
-// at the very bottom of the page the last one is current, however short its
-// section. A coral marker glides from one entry to the next.
+// during the introduction none is. At the very bottom of the page the last one
+// is current, however short its section. A coral marker glides from one entry
+// to the next.
 export default function Toc({ items, lang }: { items: TocItem[]; lang: Lang }) {
-  const [active, setActive] = useState(items[0]?.id);
+  const [active, setActive] = useState<string>();
   const list = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
@@ -30,7 +31,7 @@ export default function Toc({ items, lang }: { items: TocItem[]; lang: Lang }) {
         return;
       }
       const line = window.innerHeight / 3;
-      let current = headings[0].id;
+      let current: string | undefined;
       for (const heading of headings) {
         if (heading.getBoundingClientRect().top > line) break;
         current = heading.id;
@@ -53,13 +54,38 @@ export default function Toc({ items, lang }: { items: TocItem[]; lang: Lang }) {
 
   // Moves the marker onto the current entry. Its position and height are
   // custom properties, so the move is a CSS transition (article.module.css).
-  useLayoutEffect(() => {
+  // The row is measured, not the link: rows are positioned, so a link's own
+  // offsetTop is always 0.
+  const placeMarker = useCallback(() => {
     const ol = list.current;
-    const link = ol?.querySelector<HTMLElement>('a[aria-current="location"]');
-    if (!ol || !link) return;
-    ol.style.setProperty("--mark-y", `${link.offsetTop}px`);
-    ol.style.setProperty("--mark-h", `${link.offsetHeight}px`);
+    const row = ol?.querySelector('a[aria-current="location"]')?.closest("li");
+    if (!ol || !row) return;
+    ol.style.setProperty("--mark-y", `${row.offsetTop}px`);
+    ol.style.setProperty("--mark-h", `${row.offsetHeight}px`);
+  }, []);
+
+  useLayoutEffect(placeMarker, [placeMarker, active]);
+
+  // On short windows a long list scrolls inside its own box: bring the current
+  // entry into view there. Only the box moves, never the page.
+  useEffect(() => {
+    const row = list.current?.querySelector('a[aria-current="location"]')?.closest("li");
+    const box = row?.closest("aside");
+    if (!row || !box) return;
+    const margin = 24;
+    const entry = row.getBoundingClientRect();
+    const view = box.getBoundingClientRect();
+    if (entry.top < view.top + margin) box.scrollBy({ top: entry.top - view.top - margin });
+    else if (entry.bottom > view.bottom - margin) box.scrollBy({ top: entry.bottom - view.bottom + margin });
   }, [active]);
+
+  // Entries wrap differently when the window or the font changes.
+  useEffect(() => {
+    if (!list.current) return;
+    const resize = new ResizeObserver(placeMarker);
+    resize.observe(list.current);
+    return () => resize.disconnect();
+  }, [placeMarker]);
 
   return (
     <nav className={s.toc} aria-label="On this page">
