@@ -2,9 +2,9 @@ import React from "react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Portfolio | Contact me",
-  description: "Discuss a project or just want to say hi ? my inbox is open for all.",
-  icons: "https://david-banitongwa.vercel.app/assets/icon.png",
+  title: "Contact David Banitongwa | Start a Project",
+  description:
+    "Have a Power Platform, web or AI project in mind? Write to David Banitongwa, software engineer in Kinshasa (UTC+1), open to remote work.",
 };
 
 

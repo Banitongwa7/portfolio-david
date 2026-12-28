@@ -260,6 +260,16 @@ export default function WebrtcDataTransfert() {
     if (notice) window.setTimeout(() => notice.close(), 5000);
   };
 
+  // The link exists only for the click: Clarity masks the page's text but
+  // would record a file name kept in a "download" attribute.
+  const saveReceivedFile = () => {
+    if (!receivedFile) return;
+    const link = document.createElement('a');
+    link.href = receivedFile.url;
+    link.download = receivedFile.name;
+    link.click();
+  };
+
   const connectDataPeer = () => {
     if (!remoteId.trim() || !peerInstance.current) return;
     setStatus('connecting');
@@ -498,13 +508,13 @@ export default function WebrtcDataTransfert() {
                             <p className="text-sm text-gray-500 dark:text-gray-400">{formatFileSize(receivedFile.size)}</p>
                           </div>
                         </div>
-                        <a
-                          href={receivedFile.url}
-                          download={receivedFile.name}
+                        <button
+                          type="button"
+                          onClick={saveReceivedFile}
                           className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium flex items-center gap-2 shadow-md transition-transform active:scale-95"
                         >
                           <FaDownload /> Download
-                        </a>
+                        </button>
                       </div>
                     )}
                   </div>

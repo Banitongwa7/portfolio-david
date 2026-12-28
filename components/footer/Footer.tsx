@@ -5,7 +5,7 @@ import { SOCIALS } from "@/components/site/socials";
 import { Arrow } from "@/components/site/shapes";
 import ConsentSettingsButton from "@/components/site/ConsentSettingsButton";
 
-export const EMAIL = "davidbanitongwa@gmail.com";
+export const EMAIL = "contact@davidbanitongwa.com";
 
 const PAGES = [
   { href: "/about", label: "About" },

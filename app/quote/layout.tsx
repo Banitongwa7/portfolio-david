@@ -2,9 +2,9 @@ import React from "react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Portfolio | Quote of the day",
-  description: "Passionate and versatile Fullstack web developer, I create tailored solutions (websites, applications, etc.) that perfectly fit your needs. My skills include MERN Stack, NextJS, Python, and Microsoft Power Platform.",
-  icons: "https://david-banitongwa.vercel.app/assets/icon.png",
+  title: "Quote of the Day | David Banitongwa",
+  description:
+    "365 quotes, one for each day of the year. Read today's quote, copy it, or share it on X.",
 };
 
 export default function QuoteLayout({

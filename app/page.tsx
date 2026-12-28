@@ -8,6 +8,8 @@ import Process from "@/components/home/Process";
 import Tools from "@/components/home/Tools";
 import Writing from "@/components/home/Writing";
 import Faq from "@/components/home/Faq";
+import JsonLd from "@/components/site/JsonLd";
+import { homeJsonLd } from "@/utils/structuredData";
 
 const LATEST_POSTS = 3;
 
@@ -31,6 +33,7 @@ export default async function Home() {
       <Tools />
       {latestPosts.length > 0 && <Writing posts={latestPosts} />}
       <Faq />
+      <JsonLd data={homeJsonLd()} />
     </>
   );
 }

@@ -1,6 +1,8 @@
 "use client";
-import React, { useState, useRef } from "react";
-import { QRCodeSVG } from "qrcode.react";
+import React, { useState } from "react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
+import { QRCodeCanvas, QRCodeSVG } from "qrcode.react";
 import { jsPDF } from "jspdf";
 import { FaDownload, FaRuler, FaLink, FaFilePdf, FaImage, FaVectorSquare } from 'react-icons/fa';
 
@@ -11,18 +13,36 @@ const FORMATS = [
   { value: "pdf", label: "PDF", icon: FaFilePdf },
 ];
 
+// Renders an SVG in an element that never joins the page and returns its code.
+function drawSvg(svg: React.ReactElement): string | null {
+  const host = document.createElement("div");
+  const root = createRoot(host);
+  flushSync(() => root.render(svg));
+  const drawn = host.querySelector("svg");
+  const code = drawn && new XMLSerializer().serializeToString(drawn);
+  root.unmount();
+  return code;
+}
+
 export default function QRCodeGenerator() {
   const [text, setText] = useState("https://yourwebsite.com");
   const [size, setSize] = useState(200);
   const [format, setFormat] = useState("png");
-  // Ref is now attached to the QRCodeSVG component for direct SVG access
-  const qrRef = useRef<SVGSVGElement | null>(null);
 
-  const downloadQR = async () => {
-    if (!qrRef.current) return;
+  const qrProps = {
+    value: text || " ",
+    size,
+    // QR colors remain static for high contrast/scannability
+    fgColor: "#1f2937", // A dark gray for contrast on white background
+    bgColor: "#ffffff",
+    level: "M",
+  } as const;
 
-    // Convert SVG to string
-    const svgData = new XMLSerializer().serializeToString(qrRef.current);
+  // The file is made from an SVG drawn outside the page, and the download
+  // links never join it either (see the note on the preview below).
+  const downloadQR = () => {
+    const svgData = drawSvg(<QRCodeSVG {...qrProps} />);
+    if (!svgData) return;
     const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
     const url = URL.createObjectURL(svgBlob);
 
@@ -30,9 +50,7 @@ export default function QRCodeGenerator() {
       const link = document.createElement("a");
       link.href = url;
       link.download = "qrcode.svg";
-      document.body.appendChild(link);
       link.click();
-      document.body.removeChild(link);
       URL.revokeObjectURL(url);
     } else {
       const img = new Image();
@@ -49,9 +67,7 @@ export default function QRCodeGenerator() {
           const link = document.createElement("a");
           link.href = pngUrl;
           link.download = "qrcode.png";
-          document.body.appendChild(link);
           link.click();
-          document.body.removeChild(link);
         }
 
         if (format === "pdf") {
@@ -71,10 +87,6 @@ export default function QRCodeGenerator() {
       img.crossOrigin = "anonymous";
     }
   };
-
-  // QR colors remain static for high contrast/scannability
-  const qrFgColor = "#1f2937"; // A dark gray for contrast on white background
-  const qrBgColor = "#ffffff";
 
   return (
     // Explicit Light BG, Dark BG for dark mode
@@ -169,15 +181,9 @@ export default function QRCodeGenerator() {
             {/* Never wider than the card: on a phone the code scales down. */}
             <div className={`p-5 bg-white rounded-xl shadow-2xl transition-all duration-300`}
                  style={{ width: size + 40, maxWidth: "100%", aspectRatio: "1" }}>
-              <QRCodeSVG
-                value={text || " "}
-                size={size}
-                style={{ display: "block", width: "100%", height: "auto" }}
-                fgColor={qrFgColor}
-                bgColor={qrBgColor}
-                level="M"
-                ref={qrRef} 
-              />
+              {/* A canvas, not an SVG: Clarity can mask text but would record
+                  the shape of an SVG code, which could still be scanned. */}
+              <QRCodeCanvas {...qrProps} style={{ display: "block", width: "100%", height: "auto" }} />
             </div>
 
             {/* Preview text color changes with mode */}

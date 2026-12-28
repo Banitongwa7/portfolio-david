@@ -2,9 +2,9 @@ import React from "react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Portfolio | Blog",
-  description: "My blog",
-  icons: "https://david-banitongwa.vercel.app/assets/icon.png",
+  title: "Blog on Dev Tools, AI and Power Platform | David Banitongwa",
+  description:
+    "Articles in French and English by David Banitongwa about developer tools, open source, AI and the Microsoft ecosystem, from Power BI to Copilot Studio.",
 };
 
 export default function BlogLayout({

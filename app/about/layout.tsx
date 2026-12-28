@@ -2,9 +2,9 @@ import React from "react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Portfolio | About me",
-  description: "Passionate and versatile Fullstack web developer, I create tailored solutions (websites, applications, etc.) that perfectly fit your needs. My skills include MERN Stack, NextJS, Python, and Microsoft Power Platform.",
-  icons: "https://david-banitongwa.vercel.app/assets/icon.png",
+  title: "About David Banitongwa, Software Engineer in Kinshasa",
+  description:
+    "Software engineer based in Kinshasa, DR Congo. My experience since 2020 with teams in DR Congo, Tunisia and France, and the technologies I work with.",
 };
 
 export default function AboutLayout({

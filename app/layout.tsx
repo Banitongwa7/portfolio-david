@@ -10,7 +10,7 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import ConsentManager from "@/components/site/ConsentManager";
 import RevealScope from "@/components/motion/RevealScope";
-import { SITE_URL } from "@/utils/site";
+import { SITE_NAME, SITE_URL } from "@/utils/site";
 
 // Bricolage Grotesque sets the headings, Plus Jakarta Sans everything else.
 const display = Bricolage_Grotesque({
@@ -27,8 +27,13 @@ const body = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Portfolio | David",
-  description: "Personal Portfolio created by David Banitongwa",
+  // "./" is the address of the page being shown, without its query string, so
+  // every page names itself as the original and none has to repeat it.
+  alternates: { canonical: "./" },
+  // The home page's own; every other page sets its title and description.
+  title: "David Banitongwa | Software Engineer, Power Platform",
+  description:
+    "Software engineer and Microsoft Power Platform developer in Kinshasa. I build business apps, web products and AI tools for teams in Africa and Europe.",
   keywords: [
     "portfolio",
     "david",
@@ -36,23 +41,20 @@ export const metadata: Metadata = {
     "developer",
     "developer portfolio",
   ],
-  icons: "https://david-banitongwa.vercel.app/assets/icon.png",
+  icons: "/assets/icon.png",
   verification: {
     google: "jkG2w3_QBheX-Gux8DE8N80vTRwrbTFFvaiFWG8xVh4",
-    other: {
-      name: "msvalidate.01",
-      content: "2BFB76FBE029311BC23600887905E043",
-    },
+    // Bing Webmaster Tools
+    other: { "msvalidate.01": "2BFB76FBE029311BC23600887905E043" },
   },
   authors: {
     name: "David Banitongwa",
   },
+  // Share cards take the title and description of the page being shared.
   openGraph: {
-    title: "Portfolio | David",
-    description: "Personal Portfolio created by David Banitongwa",
     type: "website",
-    url: SITE_URL,
-    siteName: "Portfolio | David",
+    url: "./",
+    siteName: SITE_NAME,
     // The share image comes from app/opengraph-image.tsx.
   },
   twitter: {

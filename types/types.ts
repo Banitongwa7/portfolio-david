@@ -18,6 +18,9 @@ export type ToolType = {
   description: string;
   icon: JSX.Element;
   slug: string;
+  // What search engines and share cards show; the page itself shows the name
+  // and the shorter description above.
+  seo: { title: string; description: string };
   developer: string;
   publishedAt: string;
   coverImage: string;

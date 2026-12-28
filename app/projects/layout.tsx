@@ -2,9 +2,9 @@ import React from "react";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Portfolio | Project",
-  description: "Feel free to discover my projects.",
-  icons: "https://david-banitongwa.vercel.app/assets/icon.png",
+  title: "Software Projects | David Banitongwa",
+  description:
+    "Projects by David Banitongwa: business apps on Microsoft Power Platform, web and mobile products, and AI experiments. Filter by practice or technology.",
 };
 
 export default function ProjectLayout({

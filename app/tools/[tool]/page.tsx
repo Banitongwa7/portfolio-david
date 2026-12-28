@@ -8,6 +8,8 @@ import ToolView from "@/components/tools/ToolView";
 import ToolCard, { formatToolDate, toolAnchor, toToolItem } from "@/components/tools/ToolCard";
 import { TILE_BG, ToolIcon } from "@/components/tools/toolArt";
 import ToolTile from "@/components/tools/ToolTile";
+import JsonLd from "@/components/site/JsonLd";
+import { breadcrumbJsonLd } from "@/utils/structuredData";
 import s from "@/components/tools/tools.module.css";
 
 export async function generateMetadata({
@@ -24,11 +26,10 @@ export async function generateMetadata({
   }
 
   return {
-    title: tool.name,
-    description: tool.description,
+    ...tool.seo,
     openGraph: {
-      title: tool.name,
-      description: tool.description,
+      url: "./",
+      ...tool.seo,
       images: [{ url: tool.coverImage, width: 1000, height: 500, alt: tool.name }],
     },
   };
@@ -114,7 +115,9 @@ export default async function DisplayTool({
       <section className={`sec-mist ${s.benchSec}`} aria-label={`${tool.name} tool`}>
         <div className="wrap">
           <div className={s.bench}>
-            <div className={s.stage}>
+            {/* Whatever a visitor types or creates in a tool stays out of the
+                Clarity recordings: text, images and links in here are masked. */}
+            <div className={s.stage} data-clarity-mask="true">
               <ToolView slug={tool.slug} />
             </div>
           </div>
@@ -140,6 +143,12 @@ export default async function DisplayTool({
           </ul>
         </div>
       </section>
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Tools", path: "/tools" },
+          { name: tool.name, path: tool.slug },
+        ])}
+      />
     </>
   );
 }

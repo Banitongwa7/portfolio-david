@@ -11,6 +11,8 @@ import { SITE_URL } from "@/utils/site";
 import { HEX_D, SPARK_D } from "@/components/site/shapes";
 import ShareBar from "@/components/blog/ShareBar";
 import Toc, { type TocItem } from "@/components/blog/Toc";
+import JsonLd from "@/components/site/JsonLd";
+import { articleJsonLd, breadcrumbJsonLd } from "@/utils/structuredData";
 import s from "@/components/blog/article.module.css";
 
 // Articles are rendered at build time and refreshed hourly, like the feed.
@@ -45,6 +47,7 @@ export async function generateMetadata({
     description: article.brief,
     openGraph: {
       type: "article",
+      url: "./",
       title: article.title,
       description: article.brief,
       publishedTime: article.publishedAt,
@@ -276,6 +279,13 @@ export default async function PostArticle({
           </div>
         )}
       </article>
+      <JsonLd data={articleJsonLd(article)} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Blog", path: "/blog" },
+          { name: article.title, path: `/blog/${article.slug}` },
+        ])}
+      />
     </>
   );
 }
